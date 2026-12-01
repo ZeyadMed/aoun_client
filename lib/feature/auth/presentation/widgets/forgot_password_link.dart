@@ -1,9 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../../core/router/app_router.dart';
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/theme/app_text_theme.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_theme.dart';
 
 class ForgotPasswordLink extends StatelessWidget {
   const ForgotPasswordLink({super.key});
@@ -11,11 +12,11 @@ class ForgotPasswordLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerEnd,
       child: TextButton(
         onPressed: () => context.go(AppRouter.forgetPassword),
         child: Text(
-          'نسيت كلمة المرور؟',
+          'auth.forgot_password'.tr(),
           style: AppTextTheme.labelSmall.copyWith(
             color: AppColors.mainAppColor,
           ),

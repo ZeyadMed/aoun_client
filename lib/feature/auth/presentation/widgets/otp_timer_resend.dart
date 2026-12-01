@@ -2,8 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/theme/app_text_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_theme.dart';
 
 class OtpTimerResend extends StatelessWidget {
   final int seconds;
@@ -27,7 +27,9 @@ class OtpTimerResend extends StatelessWidget {
     return Column(
       children: [
         Text(
-          expired ? 'انتهت صلاحية الرمز' : '${'auth.otp_expires'.tr()} $_timeStr',
+          expired
+              ? 'auth.otp_expired'.tr()
+              : '${'auth.otp_expires'.tr()} $_timeStr',
           style: AppTextTheme.caption.copyWith(
             color: expired ? AppColors.error : AppColors.textHint,
           ),

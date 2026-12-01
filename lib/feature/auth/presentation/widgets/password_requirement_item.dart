@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/theme/app_text_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_theme.dart';
 
 class PasswordRequirementItem extends StatelessWidget {
   final String text;
@@ -27,10 +27,7 @@ class PasswordRequirementItem extends StatelessWidget {
             color: color,
           ),
           SizedBox(width: 6.w),
-          Text(
-            text,
-            style: AppTextTheme.caption.copyWith(color: color),
-          ),
+          Text(text, style: AppTextTheme.caption.copyWith(color: color)),
         ],
       ),
     );

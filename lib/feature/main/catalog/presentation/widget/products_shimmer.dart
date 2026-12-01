@@ -14,37 +14,41 @@ class ProductsShimmer extends StatelessWidget {
         crossAxisCount: 2,
         mainAxisSpacing: 10.h,
         crossAxisSpacing: 10.w,
-        mainAxisExtent: 360.h,
+        mainAxisExtent: 236.h,
       ),
       itemBuilder: (_, _) => Container(
         decoration: BoxDecoration(
           color: AppColors.bgSecondary,
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(20.r),
         ),
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CustomShimmerWidget(height: 130.h, width: double.infinity),
-            Padding(
-              padding: EdgeInsets.all(8.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        // Mirrors ProductCard: image tile, name, price row.
+        child: Padding(
+          padding: EdgeInsets.all(8.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CustomShimmerWidget(height: 112.h, width: double.infinity),
+              SizedBox(height: 10.h),
+              CustomShimmerWidget(height: 12.h, width: 100.w),
+              const Spacer(),
+              Row(
                 children: [
-                  CustomShimmerWidget(height: 12.h, width: double.infinity),
-                  SizedBox(height: 4.h),
-                  CustomShimmerWidget(height: 9.h, width: 80.w),
-                  SizedBox(height: 6.h),
-                  CustomShimmerWidget(height: 22.h, width: double.infinity),
-                  SizedBox(height: 6.h),
-                  CustomShimmerWidget(height: 70.h, width: double.infinity),
-                  SizedBox(height: 8.h),
-                  CustomShimmerWidget(height: 30.h, width: double.infinity),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CustomShimmerWidget(height: 16.h, width: 80.w),
+                        SizedBox(height: 4.h),
+                        CustomShimmerWidget(height: 9.h, width: 60.w),
+                      ],
+                    ),
+                  ),
+                  CustomShimmerWidget(height: 36.w, width: 36.w),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

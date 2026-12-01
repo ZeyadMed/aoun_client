@@ -1,4 +1,5 @@
 part of "extensions.dart";
+
 extension BaseStateX<T> on BaseState<T> {
   bool get isInitial => status == Status.initial;
 

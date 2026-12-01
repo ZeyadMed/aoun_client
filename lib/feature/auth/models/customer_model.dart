@@ -48,24 +48,41 @@ class CustomerModel extends Equatable {
   );
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'name': name, 'phone': phone,
-    'email': email, 'address': address,
-    'whatsapp_number': whatsappNumber, 'national_id': nationalId,
-    'rating': rating, 'token': token,
-    'total_debt': totalDebt, 'compliance_rate': complianceRate,
-    'active_contracts': activeContracts, 'dealing_years': dealingYears,
+    'id': id,
+    'name': name,
+    'phone': phone,
+    'email': email,
+    'address': address,
+    'whatsapp_number': whatsappNumber,
+    'national_id': nationalId,
+    'rating': rating,
+    'token': token,
+    'total_debt': totalDebt,
+    'compliance_rate': complianceRate,
+    'active_contracts': activeContracts,
+    'dealing_years': dealingYears,
   };
 
   CustomerModel copyWith({
-    String? name, String? phone, String? email,
-    String? address, String? whatsappNumber,
+    String? name,
+    String? phone,
+    String? email,
+    String? address,
+    String? whatsappNumber,
   }) => CustomerModel(
-    id: id, name: name ?? this.name, phone: phone ?? this.phone,
-    email: email ?? this.email, address: address ?? this.address,
+    id: id,
+    name: name ?? this.name,
+    phone: phone ?? this.phone,
+    email: email ?? this.email,
+    address: address ?? this.address,
     whatsappNumber: whatsappNumber ?? this.whatsappNumber,
-    nationalId: nationalId, rating: rating, token: token,
-    totalDebt: totalDebt, complianceRate: complianceRate,
-    activeContracts: activeContracts, dealingYears: dealingYears,
+    nationalId: nationalId,
+    rating: rating,
+    token: token,
+    totalDebt: totalDebt,
+    complianceRate: complianceRate,
+    activeContracts: activeContracts,
+    dealingYears: dealingYears,
   );
 
   @override

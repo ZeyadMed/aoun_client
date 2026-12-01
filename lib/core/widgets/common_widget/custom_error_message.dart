@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+
 import '../../theme/text_styles.dart';
+
 import 'package:flutter/material.dart';
 
 class CustomErrorOverlay {
@@ -28,7 +30,9 @@ class CustomErrorOverlay {
                 Expanded(
                   child: Text(
                     text.tr(),
-                    style:  TextStyles.darkRegular16.copyWith(color: Colors.white),
+                    style: TextStyles.darkRegular16.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],

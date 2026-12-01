@@ -41,10 +41,10 @@ class OverdueInstallmentModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        installmentId,
-        contractId,
-        sequence,
-        remaining,
-        daysOverdue,
-      ];
+    installmentId,
+    contractId,
+    sequence,
+    remaining,
+    daysOverdue,
+  ];
 }

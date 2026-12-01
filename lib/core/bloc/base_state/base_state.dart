@@ -40,12 +40,12 @@ class BaseState<T> extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        errorMessage,
-        data,
-        items,
-        metadata,
-        failure,
-        // statusCode,
-      ];
+    status,
+    errorMessage,
+    data,
+    items,
+    metadata,
+    failure,
+    // statusCode,
+  ];
 }

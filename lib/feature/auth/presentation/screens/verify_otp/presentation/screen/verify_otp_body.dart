@@ -17,11 +17,10 @@ import 'package:aoun_client/feature/auth/presentation/screens/verify_otp/present
 import 'package:aoun_client/feature/auth/presentation/screens/verify_otp/presentation/logic/verify_otp_event.dart';
 
 import '../../../../../../../core/router/app_router.dart';
-import '../../../../../../../core/theme/app_text_theme.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/auth_primary_button.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/otp_info_icon.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/otp_pin_field.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/otp_timer_resend.dart';
+
+import 'package:aoun_client/feature/auth/presentation/widgets/auth_primary_button.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/otp_pin_field.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/otp_timer_resend.dart';
 
 class VerifyOtpBody extends StatelessWidget {
   final String phone;
@@ -95,7 +94,7 @@ class _VerifyOtpViewState extends State<_VerifyOtpView> {
     final code = _otpController.text.trim();
     if (code.length != 6) {
       context.showTopSnackBar(
-        message: 'الرجاء إدخال رمز مكون من 6 أرقام',
+        message: 'auth.otp_invalid_length'.tr(),
         type: SnackBarType.error,
       );
       return;
@@ -124,15 +123,15 @@ class _VerifyOtpViewState extends State<_VerifyOtpView> {
         BlocListener<VerifyOtpBloc, BaseState<String>>(
           listener: (context, state) {
             if (state.status == Status.loading) {
-              AppLoading.show(context, label: 'جارٍ التحقق');
+              AppLoading.show(context, label: 'auth.verifying'.tr());
             } else if (state.status == Status.success) {
               AppLoading.hide(context);
-              context.showTopSnackBar(message: 'تم التحقق بنجاح');
+              context.showTopSnackBar(message: 'auth.verified'.tr());
               _onSuccess();
             } else if (state.status == Status.failure) {
               AppLoading.hide(context);
               context.showTopSnackBar(
-                message: state.errorMessage ?? 'الكود غير صحيح',
+                message: state.errorMessage ?? 'auth.wrong_code'.tr(),
                 type: SnackBarType.error,
               );
             }
@@ -141,14 +140,14 @@ class _VerifyOtpViewState extends State<_VerifyOtpView> {
         BlocListener<ForgetPasswordBloc, BaseState<String>>(
           listener: (context, state) {
             if (state.status == Status.loading) {
-              AppLoading.show(context, label: 'جارٍ إعادة الإرسال');
+              AppLoading.show(context, label: 'auth.resending'.tr());
             } else if (state.status == Status.success) {
               AppLoading.hide(context);
-              context.showTopSnackBar(message: 'تم إعادة إرسال الرمز');
+              context.showTopSnackBar(message: 'auth.resent'.tr());
             } else if (state.status == Status.failure) {
               AppLoading.hide(context);
               context.showTopSnackBar(
-                message: state.errorMessage ?? 'تعذّر إعادة الإرسال',
+                message: state.errorMessage ?? 'auth.resend_failed'.tr(),
                 type: SnackBarType.error,
               );
             }
@@ -157,26 +156,14 @@ class _VerifyOtpViewState extends State<_VerifyOtpView> {
       ],
       child: Column(
         children: [
-          SizedBox(height: 14.h),
-          const OtpInfoIcon(),
-          SizedBox(height: 16.h),
-          Text('أدخل الرمز', style: AppTextTheme.h2),
-          SizedBox(height: 8.h),
-          Text(
-            'كود مكوّن من 6 أرقام أُرسل إلى\n+966 ${widget.phone}',
-            style: AppTextTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 24.h),
-          Align(
-            alignment: Alignment.centerLeft,
+          Center(
             child: OtpPinField(
               controller: _otpController,
               length: 6,
               onCompleted: (_) => _verify(),
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 18.h),
           OtpTimerResend(seconds: _seconds, onResend: _resend),
           SizedBox(height: 24.h),
           AuthPrimaryButton(label: 'common.confirm'.tr(), onPressed: _verify),

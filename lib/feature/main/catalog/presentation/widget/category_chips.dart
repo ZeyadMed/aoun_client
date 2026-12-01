@@ -14,58 +14,51 @@ class CategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: BlocProvider(
-        create: (context) => getIt<GetCatagoryCubit>(),
-        child: BlocBuilder<GetCatagoryCubit, BaseState<List<GetCategoryModel>>>(
-          builder: (context, state) {
-            final categoriesWithAll = [
-              GetCategoryModel(id: 0, name: 'الكل'),
-              ...?state.data,
-            ];
-            return Row(
-              children: List.generate(
-                categoriesWithAll.length,
-                (i) => GestureDetector(
-                  onTap: () => onSelect(categoriesWithAll[i].id),
-                  child: Container(
-                    margin: EdgeInsets.symmetric(
-                      horizontal: 1.5.w,
-                      vertical: 2.h,
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 5.h,
-                    ),
+    return BlocProvider(
+      create: (context) => getIt<GetCatagoryCubit>(),
+      child: BlocBuilder<GetCatagoryCubit, BaseState<List<GetCategoryModel>>>(
+        builder: (context, state) {
+          final categoriesWithAll = [
+            GetCategoryModel(id: 0, name: 'catalog.all'.tr()),
+            ...?state.data,
+          ];
+          return SizedBox(
+            height: 38.h,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              itemCount: categoriesWithAll.length,
+              separatorBuilder: (_, _) => SizedBox(width: 8.w),
+              itemBuilder: (_, i) {
+                final cat = categoriesWithAll[i];
+                final isSelected = cat.id == selected;
+                return GestureDetector(
+                  onTap: () => onSelect(cat.id),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
                     decoration: BoxDecoration(
-                      color: categoriesWithAll[i].id == selected
-                          ? AppColors.mainAppColor
-                          : AppColors.bgSecondary,
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(
-                        color: categoriesWithAll[i].id == selected
-                            ? AppColors.mainAppColor
-                            : AppColors.border,
-                      ),
+                      color: isSelected ? AppColors.ink : AppColors.bgSecondary,
+                      borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Text(
-                      categoriesWithAll[i].name,
-                      style: AppTextTheme.labelSmall.copyWith(
-                        color: categoriesWithAll[i].id == selected
+                      isSelected ? '●  ${cat.name}' : cat.name,
+                      style: AppTextTheme.caption.copyWith(
+                        color: isSelected
                             ? Colors.white
                             : AppColors.textSecondary,
-                        fontWeight: categoriesWithAll[i].id == selected
+                        fontWeight: isSelected
                             ? FontWeight.w700
-                            : FontWeight.w400,
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          );
+        },
       ),
     );
   }

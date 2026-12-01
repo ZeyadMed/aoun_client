@@ -1,4 +1,5 @@
 part of "helpers.dart";
+
 abstract interface class TimerHelper {
   static Timer? _timer;
 

@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
+import 'package:aoun_client/core/theme/app_text_theme.dart';
 
 class AppLoading {
   AppLoading._();
@@ -8,19 +10,19 @@ class AppLoading {
     BuildContext context, {
     Color? color,
     Color? backgroundColor,
-    String label = 'جاري التحميل',
+    String? label,
   }) {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.3),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       builder: (_) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
         child: _LoadingContent(
-          color: color ?? Theme.of(context).primaryColor,
-          backgroundColor: backgroundColor ?? Colors.black54,
-          label: label,
+          color: color ?? AppColors.mainAppColor,
+          backgroundColor: backgroundColor ?? AppColors.bgSecondary,
+          label: label ?? 'common.loading'.tr(),
         ),
       ),
     );
@@ -49,10 +51,10 @@ class _LoadingContent extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
         decoration: BoxDecoration(
           color: backgroundColor,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color:  AppColors.blackColor.withValues(alpha: 0.2),
+              color: AppColors.blackColor.withValues(alpha: 0.2),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -65,12 +67,7 @@ class _LoadingContent extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: color,
-                letterSpacing: 0.5,
-              ),
+              style: AppTextTheme.body2.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
         ),

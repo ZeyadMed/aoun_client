@@ -1,15 +1,17 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../theme/app_text_theme.dart';
 
 class ExitConfirmToast extends StatelessWidget {
-  final String message;
+  final String? message;
 
-  const ExitConfirmToast({super.key, this.message = 'اضغط مرة أخرى للخروج'});
+  const ExitConfirmToast({super.key, this.message});
 
   static OverlayEntry? show(
     BuildContext context, {
-    String message = 'اضغط مرة أخرى للخروج',
+    String? message,
     Duration autoDismissAfter = const Duration(seconds: 2),
   }) {
     final overlay = Overlay.maybeOf(context);
@@ -61,7 +63,7 @@ class ExitConfirmToast extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    message,
+                    message ?? 'core.tap_again_to_exit'.tr(),
                     style: AppTextTheme.bodyMedium.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w400,

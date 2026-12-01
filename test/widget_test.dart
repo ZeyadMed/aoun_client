@@ -1,31 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
+import 'dart:io';
 
-import 'package:aoun_client/feature/my_app.dart';
-import 'package:flutter/material.dart';
+import 'package:aoun_client/core/theme/app_colors.dart';
+import 'package:aoun_client/core/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:aoun_client/main.dart';
+Set<String> _keys(Map<String, dynamic> m, [String prefix = '']) => {
+  for (final e in m.entries)
+    ...(e.value is Map<String, dynamic>
+        ? _keys(e.value as Map<String, dynamic>, '$prefix${e.key}.')
+        : {'$prefix${e.key}'}),
+};
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const TaqseetProApp());
+  test('Arabic and English translation files have the same keys', () {
+    Map<String, dynamic> load(String lang) =>
+        jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(_keys(load('en')), _keys(load('ar')));
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('language marker makes themes differ only by language', () {
+    expect(const LocaleThemeMarker('ar'), const LocaleThemeMarker('ar'));
+    expect(
+      const LocaleThemeMarker('ar') == const LocaleThemeMarker('en'),
+      isFalse,
+    );
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('palette switches between light and dark', () {
+    AppColors.isDark = false;
+    final light = AppColors.bgPrimary;
+    AppColors.isDark = true;
+    final dark = AppColors.bgPrimary;
+    AppColors.isDark = false;
+    expect(light == dark, isFalse);
   });
 }

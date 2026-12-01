@@ -4,87 +4,201 @@ class CartItemTile extends StatelessWidget {
   final CartItemModel item;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final ValueChanged<int>? onQuantityChanged;
 
   const CartItemTile({
     super.key,
     required this.item,
     required this.onEdit,
     required this.onDelete,
+    this.onQuantityChanged,
   });
-
-  String _format(num value) => value
-      .toStringAsFixed(value.truncateToDouble() == value ? 0 : 2)
-      .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
 
   @override
   Widget build(BuildContext context) {
+    final sar = 'common.sar'.tr();
     return Container(
-      padding: EdgeInsets.all(10.w),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: AppColors.bgSecondary,
+        borderRadius: BorderRadius.circular(24.r),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _CartItemThumbnail(imageUrl: item.imageUrl),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                _CartItemHeader(
-                  productName: item.productName,
-                  onEdit: onEdit,
-                  onDelete: onDelete,
-                ),
-                SizedBox(height: 4.h),
-                _CartItemMeta(
-                  isInstallment: item.isInstallment,
-                  installmentMonths: item.installmentMonths,
-                  quantity: item.quantity,
-                ),
-                SizedBox(height: 6.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _CartItemThumbnail(imageUrl: item.imageUrl),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${_format(item.unitPrice)} ج.م',
-                      style: AppTextTheme.caption.copyWith(
-                        color: AppColors.textSecondary,
-                        fontSize: 10.sp,
+                      item.productName,
+                      style: AppTextTheme.body2.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 6.h),
+                    _MethodChip(
+                      isInstallment: item.isInstallment,
+                      months: item.installmentMonths,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 6.w),
+              PopupMenuButton<int>(
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  color: AppColors.textSecondary,
+                  size: 20.sp,
+                ),
+                color: AppColors.bgSecondary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                onSelected: (v) => v == 0 ? onEdit() : onDelete(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 0,
+                    child: _MenuRow(
+                      icon: Icons.edit_outlined,
+                      label: 'cart.edit_title'.tr(),
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 1,
+                    child: _MenuRow(
+                      icon: Icons.delete_outline_rounded,
+                      label: 'cart.delete'.tr(),
+                      color: AppColors.error,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          if (item.isInstallment &&
+              item.monthlyInstallment != null &&
+              item.installmentMonths != null) ...[
+            SizedBox(height: 10.h),
+            _InstallmentBreakdown(
+              downPayment: item.downPayment,
+              monthlyInstallment: item.monthlyInstallment!,
+            ),
+          ],
+          SizedBox(height: 10.h),
+          Divider(height: 1, color: AppColors.border),
+          SizedBox(height: 10.h),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'cart.unit_price'.tr(
+                        namedArgs: {
+                          'amount': '${_formatMoney(item.unitPrice)} $sar',
+                        },
+                      ),
+                      style: AppTextTheme.caption.copyWith(fontSize: 10.sp),
                     ),
                     Text(
-                      '${_format(item.lineTotal)} ج.م',
-                      style: AppTextTheme.h3.copyWith(
+                      '${_formatMoney(item.lineTotal)} $sar',
+                      style: AppTextTheme.h4.copyWith(
                         color: AppColors.mainAppColor,
-                        fontSize: 13.sp,
                       ),
                     ),
                   ],
                 ),
-                if (item.isInstallment &&
-                    item.monthlyInstallment != null &&
-                    item.installmentMonths != null) ...[
-                  SizedBox(height: 4.h),
-                  _InstallmentBreakdown(
-                    downPayment: item.downPayment,
-                    monthlyInstallment: item.monthlyInstallment!,
-                    format: _format,
-                  ),
-                ],
-              ],
+              ),
+              _QuantityStepper(
+                quantity: item.quantity,
+                onChanged: onQuantityChanged,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18.sp, color: color),
+        SizedBox(width: 10.w),
+        Text(label, style: AppTextTheme.body2.copyWith(color: color)),
+      ],
+    );
+  }
+}
+
+class _QuantityStepper extends StatelessWidget {
+  const _QuantityStepper({required this.quantity, required this.onChanged});
+
+  final int quantity;
+  final ValueChanged<int>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget btn(IconData icon, int next) => Material(
+      color: AppColors.bgSecondary,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onChanged == null ? null : () => onChanged!(next),
+        child: SizedBox(
+          width: 30.w,
+          height: 30.w,
+          child: Icon(icon, size: 16.sp, color: AppColors.textPrimary),
+        ),
+      ),
+    );
+
+    return Container(
+      padding: EdgeInsets.all(4.w),
+      decoration: BoxDecoration(
+        color: AppColors.bgTertiary,
+        borderRadius: BorderRadius.circular(30.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          btn(
+            quantity <= 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
+            quantity - 1,
+          ),
+          SizedBox(
+            width: 32.w,
+            child: Text(
+              '$quantity',
+              textAlign: TextAlign.center,
+              style: AppTextTheme.body2.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
+          btn(Icons.add_rounded, quantity + 1),
         ],
       ),
     );
@@ -97,167 +211,87 @@ class _CartItemThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10.r),
-      child: SizedBox(
-        width: 70.w,
-        height: 70.h,
-        child: imageUrl != null && imageUrl!.isNotEmpty
-            ? CachedNetworkImage(
-                imageUrl: imageUrl!,
-                fit: BoxFit.cover,
-                placeholder: (_, _) => Container(
-                  color: AppColors.bgTertiary,
-                  child: Center(
-                    child: SizedBox(
-                      width: 18.w,
-                      height: 18.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.mainAppColor.withValues(alpha: 0.5),
-                      ),
-                    ),
+    return Container(
+      width: 72.w,
+      height: 72.w,
+      padding: EdgeInsets.all(6.w),
+      decoration: BoxDecoration(
+        color: AppColors.bgTertiary,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: imageUrl != null && imageUrl!.isNotEmpty
+          ? CachedNetworkImage(
+              imageUrl: imageUrl!,
+              fit: BoxFit.contain,
+              placeholder: (_, _) => Center(
+                child: SizedBox(
+                  width: 18.w,
+                  height: 18.w,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.mainAppColor.withValues(alpha: 0.5),
                   ),
                 ),
-                errorWidget: (_, _, _) => _ThumbnailPlaceholder(),
-              )
-            : _ThumbnailPlaceholder(),
-      ),
+              ),
+              errorWidget: (_, _, _) => const _ThumbnailPlaceholder(),
+            )
+          : const _ThumbnailPlaceholder(),
     );
   }
 }
 
 class _ThumbnailPlaceholder extends StatelessWidget {
+  const _ThumbnailPlaceholder();
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.bgTertiary,
-      child: Icon(
-        Icons.image_outlined,
-        color: AppColors.mainAppColor.withValues(alpha: 0.4),
-        size: 28.sp,
-      ),
+    return Icon(
+      Icons.image_outlined,
+      color: AppColors.mainAppColor.withValues(alpha: 0.35),
+      size: 28.sp,
     );
   }
 }
 
-class _CartItemHeader extends StatelessWidget {
-  final String productName;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _CartItemHeader({
-    required this.productName,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _ActionIcon(
-          icon: Icons.delete_outline_rounded,
-          color: AppColors.error,
-          onTap: onDelete,
-        ),
-        SizedBox(width: 6.w),
-        _ActionIcon(
-          icon: Icons.edit_outlined,
-          color: AppColors.mainAppColor,
-          onTap: onEdit,
-        ),
-        SizedBox(width: 8.w),
-        Expanded(
-          child: Text(
-            productName,
-            style: AppTextTheme.h4.copyWith(
-              fontSize: 13.sp,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ActionIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionIcon({
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8.r),
-      child: Container(
-        padding: EdgeInsets.all(6.w),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Icon(icon, color: color, size: 16.sp),
-      ),
-    );
-  }
-}
-
-class _CartItemMeta extends StatelessWidget {
+class _MethodChip extends StatelessWidget {
   final bool isInstallment;
-  final int? installmentMonths;
-  final int quantity;
+  final int? months;
 
-  const _CartItemMeta({
-    required this.isInstallment,
-    required this.installmentMonths,
-    required this.quantity,
-  });
+  const _MethodChip({required this.isInstallment, required this.months});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-          decoration: BoxDecoration(
-            color: isInstallment
-                ? AppColors.accentTeal.withValues(alpha: 0.12)
-                : AppColors.mainLight.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(6.r),
-          ),
-          child: Text(
+    final color = isInstallment ? AppColors.accentTeal : AppColors.mainAppColor;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: isInstallment ? AppColors.tealLight : AppColors.mainLight,
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
             isInstallment
-                ? 'تقسيط ${installmentMonths ?? 0} شهر'
-                : 'كاش',
+                ? Icons.calendar_month_rounded
+                : Icons.payments_rounded,
+            size: 12.sp,
+            color: color,
+          ),
+          SizedBox(width: 4.w),
+          Text(
+            isInstallment
+                ? 'cart.installment_months'.tr(
+                    namedArgs: {'months': '${months ?? 0}'},
+                  )
+                : 'cart.cash'.tr(),
             style: AppTextTheme.captionBold.copyWith(
-              color: isInstallment
-                  ? AppColors.accentTeal
-                  : AppColors.mainAppColor,
-              fontSize: 9.sp,
+              color: color,
+              fontSize: 10.sp,
             ),
           ),
-        ),
-        SizedBox(width: 6.w),
-        Text(
-          'الكمية: $quantity',
-          style: AppTextTheme.caption.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 10.sp,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -265,42 +299,43 @@ class _CartItemMeta extends StatelessWidget {
 class _InstallmentBreakdown extends StatelessWidget {
   final num? downPayment;
   final num monthlyInstallment;
-  final String Function(num) format;
 
   const _InstallmentBreakdown({
     required this.downPayment,
     required this.monthlyInstallment,
-    required this.format,
   });
 
   @override
   Widget build(BuildContext context) {
+    final sar = 'common.sar'.tr();
+    Widget cell(String label, String value, Color color) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppTextTheme.caption.copyWith(fontSize: 10.sp)),
+          Text(value, style: AppTextTheme.captionBold.copyWith(color: color)),
+        ],
+      ),
+    );
+
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: AppColors.mainLight.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(6.r),
+        color: AppColors.bgTertiary,
+        borderRadius: BorderRadius.circular(14.r),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           if (downPayment != null)
-            Text(
-              'مقدم: ${format(downPayment!)}',
-              style: AppTextTheme.caption.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 9.sp,
-              ),
-            )
-          else
-            const SizedBox.shrink(),
-          Text(
-            '${format(monthlyInstallment)} / شهر',
-            style: AppTextTheme.captionBold.copyWith(
-              color: AppColors.mainAppColor,
-              fontSize: 10.sp,
+            cell(
+              'cart.down_payment'.tr(),
+              '${_formatMoney(downPayment!)} $sar',
+              AppColors.textPrimary,
             ),
+          cell(
+            'cart.monthly'.tr(),
+            '${_formatMoney(monthlyInstallment)} $sar',
+            AppColors.accentTeal,
           ),
         ],
       ),

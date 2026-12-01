@@ -1,9 +1,5 @@
-
-
-
-abstract class InternetState  {
+abstract class InternetState {
   const InternetState();
-
 }
 
 class InternetInitialState extends InternetState {

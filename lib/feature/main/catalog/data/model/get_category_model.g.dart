@@ -16,10 +16,7 @@ class GetCategoryModelAdapter extends TypeAdapter<GetCategoryModel> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return GetCategoryModel(
-      id: fields[0] as int,
-      name: fields[1] as String,
-    );
+    return GetCategoryModel(id: fields[0] as int, name: fields[1] as String);
   }
 
   @override

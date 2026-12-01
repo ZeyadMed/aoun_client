@@ -29,10 +29,10 @@ abstract class PaginatedBloc<T> extends Bloc<PaginatedEvent<T>, BaseState<T>> {
   }) : super(BaseState<T>()) {
     _syncManager.registerSyncCallback(_syncData);
 
-    _connectivitySubscription =
-        _connectivityService.onConnectivityChanged.listen((hasInternet) {
-      if (hasInternet) _syncManager.syncAll();
-    });
+    _connectivitySubscription = _connectivityService.onConnectivityChanged
+        .listen((hasInternet) {
+          if (hasInternet) _syncManager.syncAll();
+        });
 
     assert(
       cacheKeyBuilder != null,
@@ -49,51 +49,54 @@ abstract class PaginatedBloc<T> extends Bloc<PaginatedEvent<T>, BaseState<T>> {
   }
 
   // ✅ الكود الكامل لـ _onLoadFirstPage بعد التعديل
-FutureOr<void> _onLoadFirstPage(
-  LoadFirstPage<T> event,
-  Emitter<BaseState<T>> emit,
-) async {
-  lastParams = event.params;
-  lastQuery = event.query;
+  FutureOr<void> _onLoadFirstPage(
+    LoadFirstPage<T> event,
+    Emitter<BaseState<T>> emit,
+  ) async {
+    lastParams = event.params;
+    lastQuery = event.query;
 
-  _paginationHandler.items.clear();
-  _paginationHandler.currentPage = 1;
-  _paginationHandler.hasMoreData = true;
-  _paginationHandler.isLoadingMore = false;
+    _paginationHandler.items.clear();
+    _paginationHandler.currentPage = 1;
+    _paginationHandler.hasMoreData = true;
+    _paginationHandler.isLoadingMore = false;
 
-  emit(state.copyWith(status: Status.loading, items: []));
+    emit(state.copyWith(status: Status.loading, items: []));
 
-  final result = await fetchPage(1, pageSize, event.query, event.params);
+    final result = await fetchPage(1, pageSize, event.query, event.params);
 
-  result.fold(
-    (failure) => emit(state.copyWith(
-      status: Status.failure,
-      errorMessage: failure.message,
-    )),
-    (items) {
-      _paginationHandler.items.addAll(items);
+    result.fold(
+      (failure) => emit(
+        state.copyWith(status: Status.failure, errorMessage: failure.message),
+      ),
+      (items) {
+        _paginationHandler.items.addAll(items);
 
-      if (items.length >= pageSize) {
-        _paginationHandler.currentPage++;
-      } else {
-        _paginationHandler.hasMoreData = false;
-      }
+        if (items.length >= pageSize) {
+          _paginationHandler.currentPage++;
+        } else {
+          _paginationHandler.hasMoreData = false;
+        }
 
-      if (cacheKeyBuilder != null && getIt.isRegistered<IPaginatedCache<T>>()) {
-        final key = cacheKeyBuilder!.call(event.params, event.query);
-        getIt<IPaginatedCache<T>>().cachePage(
-          _paginationHandler.items,
-          cacheKey: key,
+        if (cacheKeyBuilder != null &&
+            getIt.isRegistered<IPaginatedCache<T>>()) {
+          final key = cacheKeyBuilder!.call(event.params, event.query);
+          getIt<IPaginatedCache<T>>().cachePage(
+            _paginationHandler.items,
+            cacheKey: key,
+          );
+        }
+
+        emit(
+          state.copyWith(
+            status: Status.success,
+            items: List.from(_paginationHandler.items),
+          ),
         );
-      }
+      },
+    );
+  }
 
-      emit(state.copyWith(
-        status: Status.success,
-        items: List.from(_paginationHandler.items),
-      ));
-    },
-  );
-}
   FutureOr<void> _onFetchNextPage(
     LoadNextPage<T> event,
     Emitter<BaseState<T>> emit,
@@ -117,10 +120,9 @@ FutureOr<void> _onLoadFirstPage(
     result.fold(
       (failure) {
         _paginationHandler.isLoadingMore = false;
-        emit(state.copyWith(
-          status: Status.failure,
-          errorMessage: failure.message,
-        ));
+        emit(
+          state.copyWith(status: Status.failure, errorMessage: failure.message),
+        );
       },
       (items) {
         _paginationHandler.items.addAll(items);
@@ -133,10 +135,12 @@ FutureOr<void> _onLoadFirstPage(
 
         _paginationHandler.isLoadingMore = false;
 
-        emit(state.copyWith(
-          status: Status.success,
-          items: List.from(_paginationHandler.items),
-        ));
+        emit(
+          state.copyWith(
+            status: Status.success,
+            items: List.from(_paginationHandler.items),
+          ),
+        );
       },
     );
   }

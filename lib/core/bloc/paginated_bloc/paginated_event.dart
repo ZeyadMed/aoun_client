@@ -1,4 +1,5 @@
 part of 'exports.dart';
+
 abstract class PaginatedEvent<T> extends Equatable {
   const PaginatedEvent();
 
@@ -24,4 +25,3 @@ class LoadNextPage<T> extends PaginatedEvent<T> {
   @override
   List<Object?> get props => [query];
 }
-

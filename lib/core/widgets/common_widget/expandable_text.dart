@@ -1,10 +1,16 @@
 import '../../theme/app_colors.dart';
 import '../../theme/text_styles.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 
 class ExpandableText extends StatefulWidget {
-  const ExpandableText({super.key, required this.text, this.style, this.collapsedLines = 2});
+  const ExpandableText({
+    super.key,
+    required this.text,
+    this.style,
+    this.collapsedLines = 2,
+  });
 
   final String text;
   final TextStyle? style;
@@ -30,8 +36,16 @@ class _ExpandableTextState extends State<ExpandableText> {
         ),
         TextButton(
           onPressed: () => setState(() => _expanded = !_expanded),
-          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size(50, 24)),
-          child: LocalizedLabel(text: _expanded ? 'show less' : 'show more', style: TextStyles.darkBold14.copyWith(color: AppColors.primaryColor),),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: Size(50, 24),
+          ),
+          child: LocalizedLabel(
+            text: _expanded ? 'show less' : 'show more',
+            style: TextStyles.darkBold14.copyWith(
+              color: AppColors.primaryColor,
+            ),
+          ),
         ),
       ],
     );

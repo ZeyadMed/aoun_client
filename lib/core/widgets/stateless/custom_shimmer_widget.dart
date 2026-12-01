@@ -6,6 +6,7 @@ class CustomShimmerWidget extends StatelessWidget {
   final Color? baseColor;
   final Color? highlightColor;
   final BoxShape? shape;
+  final double? radius;
 
   const CustomShimmerWidget({
     super.key,
@@ -14,6 +15,7 @@ class CustomShimmerWidget extends StatelessWidget {
     this.width = double.infinity,
     this.baseColor,
     this.highlightColor,
+    this.radius,
   });
 
   const CustomShimmerWidget.circular({
@@ -21,17 +23,16 @@ class CustomShimmerWidget extends StatelessWidget {
     this.baseColor,
     this.highlightColor,
     double dimension = 20,
-  })  : height = dimension,
-        width = dimension,
-        shape = BoxShape.circle;
+  }) : height = dimension,
+       width = dimension,
+       radius = null,
+       shape = BoxShape.circle;
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final Color effectiveBaseColor =
-        baseColor ?? (isDarkMode ? Colors.grey[800]! : Colors.grey[300]!);
+    final Color effectiveBaseColor = baseColor ?? AppColors.bgTertiary;
     final Color effectiveHighlightColor =
-        highlightColor ?? (isDarkMode ? Colors.grey[700]! : Colors.white);
+        highlightColor ?? AppColors.bgSecondary;
 
     return Shimmer.fromColors(
       baseColor: effectiveBaseColor,
@@ -42,8 +43,9 @@ class CustomShimmerWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: effectiveBaseColor,
           shape: shape!,
-          borderRadius:
-              shape == BoxShape.circle ? null : BorderRadius.circular(10),
+          borderRadius: shape == BoxShape.circle
+              ? null
+              : BorderRadius.circular(radius ?? 10),
         ),
       ),
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+
 import '../../main.dart';
 import '../bloc/paginated_bloc/exports.dart';
 import '../enum/snack_bar_enum.dart';

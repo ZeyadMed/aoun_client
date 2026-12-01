@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+
 import '../../theme/app_colors.dart';
 import '../../theme/text_styles.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -181,10 +183,7 @@ class _CustomtextfieldState extends State<Customtextfield> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(widget.borderRadious ?? 9.r),
-              borderSide: const BorderSide(
-                color: AppColors.primaryColor,
-                width: 0.5,
-              ),
+              borderSide: BorderSide(color: AppColors.primaryColor, width: 0.5),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(widget.borderRadious ?? 9.r),

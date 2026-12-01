@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +10,6 @@ import '../../../core/http/http.dart';
 import '../../../core/local_storage/local_storage.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/service_locator/service_locator.dart';
-import '../../../core/style/assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_theme.dart';
 
@@ -157,11 +157,7 @@ class _SplashScreenState extends State<SplashScreen>
                     AppColors.mainAppColor,
                     t,
                   )!,
-                  Color.lerp(
-                    AppColors.mainAppColor,
-                    Colors.black,
-                    t * 0.25,
-                  )!,
+                  Color.lerp(AppColors.mainAppColor, Colors.black, t * 0.25)!,
                 ],
               ),
             ),
@@ -196,7 +192,16 @@ class _SplashScreenState extends State<SplashScreen>
                     Positioned(
                       top: 120.h + (18.h * (1 - t)),
                       left: 30.w,
-                      child: _circle(70.w, 0.06),
+                      child: Container(
+                        width: 70.w,
+                        height: 70.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.secondaryColor.withValues(
+                            alpha: 0.25,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 );
@@ -222,16 +227,33 @@ class _SplashScreenState extends State<SplashScreen>
                           );
                         },
                         child: Container(
-                          padding: EdgeInsets.all(20.w),
+                          width: 120.w,
+                          height: 120.w,
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
                             color: Colors.white,
+                            borderRadius: BorderRadius.circular(36.r),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 30,
+                                offset: const Offset(0, 14),
+                              ),
+                            ],
                           ),
-                          child: Image.asset(
-                            Assets.assetsImagesAounLogo,
-                            width: 170.w,
-                            height: 170.w,
-                            fit: BoxFit.contain,
+                          child: Center(
+                            child: Container(
+                              width: 84.w,
+                              height: 84.w,
+                              decoration: BoxDecoration(
+                                gradient: AppColors.mainGradient,
+                                borderRadius: BorderRadius.circular(26.r),
+                              ),
+                              child: Icon(
+                                Icons.account_balance_wallet_rounded,
+                                color: Colors.white,
+                                size: 44.sp,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -245,7 +267,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: SlideTransition(
                       position: _titleSlide,
                       child: Text(
-                        'عون',
+                        'app_name'.tr(),
                         style: AppTextTheme.display1.copyWith(
                           color: Colors.white,
                           fontSize: 30.sp,
@@ -262,8 +284,8 @@ class _SplashScreenState extends State<SplashScreen>
                     child: SlideTransition(
                       position: _subtitleSlide,
                       child: Text(
-                        'اشتري الآن، ادفع بالأقساط',
-                        style: AppTextTheme.bodyMedium.copyWith(
+                        'splash.tagline'.tr(),
+                        style: AppTextTheme.body1.copyWith(
                           color: Colors.white70,
                         ),
                       ),

@@ -1,4 +1,5 @@
 part of '../widgets.dart';
+
 abstract interface class Gaps {
   const Gaps._();
 
@@ -18,5 +19,4 @@ abstract interface class Gaps {
   static SizedBox h50() => const SizedBox(width: 50);
   static SizedBox v50() => const SizedBox(height: 50);
   static SizedBox square10() => const SizedBox(width: 10, height: 10);
-
 }

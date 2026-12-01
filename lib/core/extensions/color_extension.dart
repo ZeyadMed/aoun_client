@@ -47,8 +47,7 @@ extension HexColor on Color {
   static Color get secondaryColor => fromHex("#EF7923");
   static Color get lightBlue => fromHex("#77A1CF");
 
-
-  static Color get primaryColor =>    fromHex("#15304E");
+  static Color get primaryColor => fromHex("#15304E");
   static Color get darkPrimaryColor => fromHex("#64FFDA");
   static Color get darkSecondaryColor => fromHex("#A0410F");
 

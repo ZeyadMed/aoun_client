@@ -22,6 +22,14 @@ class ThemeModeController {
     await prefs.setString(_themeModeKey, _toString(nextMode));
   }
 
+  static bool get isDark => notifier.value == ThemeMode.dark;
+
+  static Future<void> setDark(bool dark) async {
+    notifier.value = dark ? ThemeMode.dark : ThemeMode.light;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_themeModeKey, _toString(notifier.value));
+  }
+
   static ThemeMode _fromString(String mode) {
     switch (mode.toLowerCase()) {
       case 'dark':

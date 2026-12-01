@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aoun_client/core/bloc/paginated_bloc/exports.dart';
 import 'package:aoun_client/core/enum/status.dart';
-import 'package:aoun_client/core/service_locator/service_locator.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
 import 'package:aoun_client/core/widgets/widgets.dart';
@@ -18,8 +17,8 @@ class RecentPaymentsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<RecentPaymentsCubit>()..getRecentPayments(),
+    return BlocProvider.value(
+      value: context.read<RecentPaymentsCubit>(),
       child: const _RecentPaymentsView(),
     );
   }
@@ -35,7 +34,7 @@ class _RecentPaymentsView extends StatelessWidget {
       children: [
         // من غير "عرض الكل"
         SectionTitle(title: 'home.recent_payments'.tr()),
-        SizedBox(height: 8.h),
+        SizedBox(height: 10.h),
         BlocBuilder<RecentPaymentsCubit, BaseState<List<RecentPaymentModel>>>(
           builder: (context, state) {
             if (state.status == Status.loading ||
@@ -52,17 +51,26 @@ class _RecentPaymentsView extends StatelessWidget {
               return const _EmptyPaymentsCard();
             }
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int i = 0; i < items.length; i++) ...[
-                  Card(
-                    margin: EdgeInsets.zero,
-                    child: _RecentPaymentRow(payment: items[i]),
-                  ),
-                  if (i != items.length - 1) SizedBox(height: 8.h),
+            return Container(
+              decoration: BoxDecoration(
+                color: AppColors.bgSecondary,
+                borderRadius: BorderRadius.circular(22.r),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int i = 0; i < items.length; i++) ...[
+                    _RecentPaymentRow(payment: items[i]),
+                    if (i != items.length - 1)
+                      Divider(
+                        height: 1,
+                        indent: 66.w,
+                        endIndent: 14.w,
+                        color: AppColors.border,
+                      ),
+                  ],
                 ],
-              ],
+              ),
             );
           },
         ),
@@ -79,34 +87,25 @@ class _RecentPaymentRow extends StatelessWidget {
       .toStringAsFixed(value.truncateToDouble() == value ? 0 : 2)
       .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
 
-  String _formatDate(DateTime? d) {
+  String _formatDate(BuildContext context, DateTime? d) {
     if (d == null) return '—';
-    const months = [
-      'يناير',
-      'فبراير',
-      'مارس',
-      'أبريل',
-      'مايو',
-      'يونيو',
-      'يوليو',
-      'أغسطس',
-      'سبتمبر',
-      'أكتوبر',
-      'نوفمبر',
-      'ديسمبر',
-    ];
-    return '${d.day} ${months[(d.month - 1).clamp(0, 11)]}';
+    try {
+      return DateFormat('d MMMM', context.locale.languageCode).format(d);
+    } catch (_) {
+      return DateFormat('yyyy/MM/dd').format(d);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final name = payment.isFullyPaid
-        ? '${payment.productName} — القسط ${payment.sequence}'
-        : '${payment.productName} — دفعة جزئية';
+        ? '${payment.productName} — ${'home.installment_no'.tr(namedArgs: {'n': '${payment.sequence}'})}'
+        : '${payment.productName} — ${'home.partial_payment'.tr()}';
     return PayRow(
       name,
-      _formatDate(payment.paidDate),
-      '${_formatNumber(payment.amount)} ج.م',
+      _formatDate(context, payment.paidDate),
+      '${_formatNumber(payment.amount)} ${'common.sar'.tr()}',
+      partial: !payment.isFullyPaid,
     );
   }
 }
@@ -121,8 +120,7 @@ class _EmptyPaymentsCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 16.w),
       decoration: BoxDecoration(
         color: AppColors.bgSecondary,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Column(
         children: [
@@ -158,37 +156,37 @@ class _RecentPaymentsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: List.generate(3, (i) {
-        return Padding(
-          padding: EdgeInsets.only(bottom: i == 2 ? 0 : 8.h),
-          child: Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
-              child: Row(
-                children: [
-                  const CustomShimmerWidget.circular(dimension: 32),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CustomShimmerWidget(height: 12.h, width: 140.w),
-                        SizedBox(height: 6.h),
-                        CustomShimmerWidget(height: 10.h, width: 80.w),
-                      ],
-                    ),
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      decoration: BoxDecoration(
+        color: AppColors.bgSecondary,
+        borderRadius: BorderRadius.circular(22.r),
+      ),
+      child: Column(
+        children: List.generate(3, (i) {
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+            child: Row(
+              children: [
+                CustomShimmerWidget(width: 40.w, height: 40.w, radius: 13.r),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CustomShimmerWidget(height: 12.h, width: 140.w),
+                      SizedBox(height: 6.h),
+                      CustomShimmerWidget(height: 10.h, width: 80.w),
+                    ],
                   ),
-                  SizedBox(width: 10.w),
-                  CustomShimmerWidget(height: 14.h, width: 60.w),
-                ],
-              ),
+                ),
+                SizedBox(width: 10.w),
+                CustomShimmerWidget(height: 14.h, width: 60.w),
+              ],
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 }

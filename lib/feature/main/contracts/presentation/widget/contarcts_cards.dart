@@ -5,147 +5,185 @@ import 'package:go_router/go_router.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
 import 'package:aoun_client/feature/main/contracts/data/model/contract_model.dart';
-import 'package:aoun_client/feature/main/contracts/presentation/screens/contracts_screen.dart';
-import 'package:aoun_client/feature/main/contracts/presentation/widget/stack_box.dart';
+import 'package:aoun_client/feature/main/contracts/presentation/widget/ui_kit.dart';
 
 class ContractCards extends StatelessWidget {
   final ContractModel contract;
   const ContractCards({super.key, required this.contract});
 
-  String _formatNumber(num value) => value
-      .toStringAsFixed(value.truncateToDouble() == value ? 0 : 2)
-      .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
-
-  String _formatStartDate() {
-    final d = contract.purchaseDate;
-    if (d == null) return '';
-    const months = [
-      'يناير',
-      'فبراير',
-      'مارس',
-      'أبريل',
-      'مايو',
-      'يونيو',
-      'يوليو',
-      'أغسطس',
-      'سبتمبر',
-      'أكتوبر',
-      'نوفمبر',
-      'ديسمبر',
-    ];
-    final m = months[(d.month - 1).clamp(0, 11)];
-    return '${d.day} $m ${d.year}';
-  }
-
-  String _statusKey() {
+  (String, Color, Color, IconData) _status() {
     switch (contract.status) {
       case ContractStatus.active:
-        return 'active';
+        return (
+          'contracts.active'.tr(),
+          AppColors.success,
+          AppColors.successLight,
+          Icons.bolt_rounded,
+        );
       case ContractStatus.late:
-        return 'late';
+        return (
+          'statement.late_status'.tr(),
+          AppColors.error,
+          AppColors.errorLight,
+          Icons.warning_amber_rounded,
+        );
       case ContractStatus.ended:
-        return 'ended';
+        return (
+          'contracts.ended'.tr(),
+          AppColors.textSecondary,
+          AppColors.bgTertiary,
+          Icons.check_circle_outline_rounded,
+        );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final (label, fg, bg, icon) = _status();
+    final pct = (contract.progressPct * 100).round();
     final barColor = contract.isLate
         ? AppColors.error
-        : contract.isEnded
-        ? AppColors.textHint
+        : pct >= 100
+        ? AppColors.success
         : AppColors.mainAppColor;
-    final statusColor = contract.isLate ? AppColors.error : AppColors.success;
-    final statusBg = contract.isLate
-        ? AppColors.errorLight
-        : AppColors.successLight;
-    final statusLabel = 'contracts.${_statusKey()}'.tr();
 
-    return GestureDetector(
-      onTap: () => context.push('/contracts/${contract.id}', extra: contract),
-      child: Card(
-        margin: EdgeInsets.only(bottom: 10.h),
-        child: Padding(
-          padding: EdgeInsets.all(12.w),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
+    return Hero(
+      tag: 'contract-${contract.id}',
+      child: SurfaceCard(
+        onTap: () => context.push('/contracts/${contract.id}', extra: contract),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 46.w,
+                  height: 46.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.ink,
+                    borderRadius: BorderRadius.circular(15.r),
+                  ),
+                  child: Icon(
+                    Icons.inventory_2_rounded,
+                    color: AppColors.highlight,
+                    size: 22.sp,
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         contract.productName,
-                        style: AppTextTheme.labelLarge,
+                        style: AppTextTheme.body2.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '${contract.contractNo} · ${'contracts.started'.tr()} ${_formatStartDate()}',
+                        '${contract.contractNo} · ${'contracts.started'.tr()} ${formatDay(contract.purchaseDate)}',
                         style: AppTextTheme.caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
-                  StatusBadge(
-                    label: statusLabel,
-                    fg: statusColor,
-                    bg: statusBg,
-                  ),
-                ],
+                ),
+                SizedBox(width: 8.w),
+                StatusChip(label: label, color: fg, bg: bg, icon: icon),
+              ],
+            ),
+            SizedBox(height: 16.h),
+            Row(
+              children: [
+                Text(
+                  '${contract.paidInstallments}/${contract.installmentsCount} ${'contracts.installments_paid'.tr()}',
+                  style: AppTextTheme.caption,
+                ),
+                const Spacer(),
+                Text(
+                  '$pct%',
+                  style: AppTextTheme.captionBold.copyWith(color: barColor),
+                ),
+              ],
+            ),
+            SizedBox(height: 6.h),
+            SoftProgressBar(value: contract.progressPct, color: barColor),
+            SizedBox(height: 14.h),
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 12.w),
+              decoration: BoxDecoration(
+                color: AppColors.bgTertiary,
+                borderRadius: BorderRadius.circular(16.r),
               ),
-              SizedBox(height: 10.h),
-              Row(
+              child: Row(
                 children: [
-                  StatBox(
-                    label: 'contracts.total'.tr(),
-                    value: '${_formatNumber(contract.totalContractAmount)} ج.م',
-                    color: AppColors.mainAppColor,
-                    bg: AppColors.mainLight,
-                  ),
-                  SizedBox(width: 6.w),
-                  StatBox(
+                  _Amount(
                     label: 'contracts.paid'.tr(),
-                    value: '${_formatNumber(contract.totalPaid)} ج.م',
+                    value: formatMoney(contract.totalPaid),
                     color: AppColors.success,
-                    bg: AppColors.successLight,
                   ),
-                  SizedBox(width: 6.w),
-                  StatBox(
+                  Container(width: 1, height: 28.h, color: AppColors.border),
+                  _Amount(
                     label: 'contracts.remain'.tr(),
-                    value: '${_formatNumber(contract.remainingAmount)} ج.م',
+                    value: formatMoney(contract.remainingAmount),
                     color: contract.isLate
                         ? AppColors.error
-                        : AppColors.warning,
-                    bg: contract.isLate
-                        ? AppColors.errorLight
-                        : AppColors.warningLight,
+                        : AppColors.textPrimary,
+                  ),
+                  Container(width: 1, height: 28.h, color: AppColors.border),
+                  _Amount(
+                    label: 'contracts.monthly_installment'.tr(),
+                    value: formatMoney(contract.installmentAmount),
+                    color: AppColors.mainAppColor,
                   ),
                 ],
               ),
-              SizedBox(height: 8.h),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20.r),
-                child: LinearProgressIndicator(
-                  value: contract.progressPct,
-                  backgroundColor: AppColors.bgTertiary,
-                  valueColor: AlwaysStoppedAnimation(barColor),
-                  minHeight: 4.h,
-                ),
-              ),
-              SizedBox(height: 6.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${'contracts.progress'.tr()}: ${contract.paidInstallments}/${contract.installmentsCount}',
-                      style: AppTextTheme.caption,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _Amount extends StatelessWidget {
+  const _Amount({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: AppTextTheme.caption.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          SizedBox(height: 2.h),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: AppTextTheme.text9.copyWith(fontSize: 10.sp),
+            ),
+          ),
+        ],
       ),
     );
   }

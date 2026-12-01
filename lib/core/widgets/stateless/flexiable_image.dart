@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:convert';
+
 import 'package:cached_network_image/cached_network_image.dart';
+
 import '../../style/assets.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-
 
 class FlexibleImage extends StatelessWidget {
   final dynamic source;
@@ -60,10 +62,7 @@ class FlexibleImage extends StatelessWidget {
           if (isBase64) {
             final base64Str = src.substring(comma + 1);
             final bytes = base64Decode(base64Str);
-            imageWidget = Image.memory(
-              bytes,
-              fit: fit,
-            );
+            imageWidget = Image.memory(bytes, fit: fit);
           } else {
             imageWidget = placeholder ?? const Icon(Icons.image);
           }
@@ -71,19 +70,12 @@ class FlexibleImage extends StatelessWidget {
           imageWidget = placeholder ?? const Icon(Icons.broken_image);
         }
       } else if (_isFileImage(src)) {
-        imageWidget = Image.file(
-          File(src),
-          fit: fit,
-        );
+        imageWidget = Image.file(File(src), fit: fit);
       } else if (_isNetworkImage(src)) {
         imageWidget = CachedNetworkImage(
           imageUrl: src,
           placeholder: (context, url) =>
-              placeholder ??
-              Center(
-                  child: CustomShimmerWidget(
-                height: height,
-              )),
+              placeholder ?? Center(child: CustomShimmerWidget(height: height)),
           errorWidget: (context, url, error) =>
               Lottie.asset(Assets.assetsSvgLoading),
           fit: fit,
@@ -93,22 +85,16 @@ class FlexibleImage extends StatelessWidget {
         imageWidget = Image.asset(
           src,
           fit: fit,
-          errorBuilder: (context, error, stackTrace) => Lottie.asset(Assets.assetsSvgLoading),
+          errorBuilder: (context, error, stackTrace) =>
+              Lottie.asset(Assets.assetsSvgLoading),
         );
       }
     } else if (_isMemoryImage(source)) {
-      imageWidget = Image.memory(
-        source,
-        fit: fit,
-      );
+      imageWidget = Image.memory(source, fit: fit);
     } else {
       imageWidget = placeholder ?? const Icon(Icons.image);
     }
 
-    return SizedBox(
-      width: width,
-      height: height,
-      child: imageWidget,
-    );
+    return SizedBox(width: width, height: height, child: imageWidget);
   }
 }

@@ -8,12 +8,11 @@ class CatalogScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider<GetProductCubit>(
-          create: (_) => getIt<GetProductCubit>()
-            ..add(const LoadFirstPage<GetProductModel>()),
+          create: (_) =>
+              getIt<GetProductCubit>()
+                ..add(const LoadFirstPage<GetProductModel>()),
         ),
-        BlocProvider<GetCartCubit>(
-          create: (_) => getIt<GetCartCubit>()..getCart(),
-        ),
+        // GetCartCubit comes from the main shell (shared with the nav badge).
       ],
       child: const _CatalogView(),
     );
@@ -112,7 +111,7 @@ class _CatalogViewState extends State<_CatalogView> {
           context.read<GetCartCubit>().getCart();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('تمت الإضافة للسلة بنجاح'),
+              content: Text('catalog.added_success'.tr()),
               backgroundColor: AppColors.success,
             ),
           );
@@ -226,200 +225,214 @@ class _CatalogViewState extends State<_CatalogView> {
                         );
                       },
                     ),
-                  Expanded(
-                    child: BouncingRefresh(
-                      onRefresh: () async {
-                        context.read<GetProductCubit>().add(
-                          LoadFirstPage<GetProductModel>(
-                            params: _chipIdx,
-                            query: {'search': _search.text.trim()},
-                          ),
-                        );
-                      },
-                      child: ListView(
-                        controller: _scroll,
-                        padding: EdgeInsets.all(10.w),
-                        children: [
-                          CategoryChips(
-                            chips: _chips,
-                            selected: _chipIdx,
-                            onSelect: (i) {
-                              setState(() => _chipIdx = i);
-                              context.read<GetProductCubit>().add(
-                                LoadFirstPage<GetProductModel>(params: i),
-                              );
-                            },
-                          ),
-                          SizedBox(height: 10.h),
-                          if (state.status == Status.loading ||
-                              state.status == Status.initial)
-                            const ProductsShimmer()
-                          else if (state.status == Status.failure)
-                            Padding(
-                              padding: EdgeInsets.only(top: 60.h),
-                              child: FailureWidget(
-                                errorMessage:
-                                    state.errorMessage ?? 'حدث خطأ ما',
-                                onRetry: () async =>
-                                    context.read<GetProductCubit>().add(
-                                      LoadFirstPage<GetProductModel>(
-                                        params: _chipIdx,
-                                      ),
-                                    ),
-                              ),
-                            )
-                          else if (items.isEmpty)
-                            Padding(
-                              padding: EdgeInsets.only(top: 60.h),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade500,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Icon(
-                                      Icons.production_quantity_limits,
-                                      color: AppColors.primaryColor,
-                                      size: 30,
-                                    ),
-                                  ),
-                                  Gap(10),
-                                  Text(
-                                    'لا توجد منتجات',
-                                    style: AppTextTheme.bodyMedium.copyWith(
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          else
-                            GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: items.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    mainAxisSpacing: 10.h,
-                                    crossAxisSpacing: 10.w,
-                                    mainAxisExtent: 360.h,
-                                  ),
-                              itemBuilder: (_, i) {
-                                final item = items[i];
-                                final qty = _cartItems[item.id] ?? 0;
-                                return ProductCard(
-                                  item: item,
-                                  quantity: qty,
-                                  onIncrement: () => _increment(item),
-                                  onDecrement: () => _decrement(item.id),
+                    Expanded(
+                      child: BouncingRefresh(
+                        onRefresh: () async {
+                          context.read<GetProductCubit>().add(
+                            LoadFirstPage<GetProductModel>(
+                              params: _chipIdx,
+                              query: {'search': _search.text.trim()},
+                            ),
+                          );
+                        },
+                        child: ListView(
+                          controller: _scroll,
+                          padding: EdgeInsets.only(top: 6.h),
+                          children: [
+                            CategoryChips(
+                              chips: _chips,
+                              selected: _chipIdx,
+                              onSelect: (i) {
+                                setState(() => _chipIdx = i);
+                                context.read<GetProductCubit>().add(
+                                  LoadFirstPage<GetProductModel>(params: i),
                                 );
                               },
                             ),
-                          if (state.status == Status.isLoadingMore)
+                            SizedBox(height: 14.h),
                             Padding(
-                              padding: EdgeInsets.symmetric(vertical: 24.h),
-                              child: const Center(
-                                child: SizedBox(
-                                  height: 60,
-                                  child: BouncingBallRefreshIndicator(
-                                    progress: 1.0,
-                                    isRefreshing: true,
+                              padding: EdgeInsets.symmetric(horizontal: 16.w),
+                              child: _productsBody(context, state, items),
+                            ),
+                            if (state.status == Status.isLoadingMore)
+                              Padding(
+                                padding: EdgeInsets.symmetric(vertical: 24.h),
+                                child: const Center(
+                                  child: SizedBox(
+                                    height: 60,
+                                    child: BouncingBallRefreshIndicator(
+                                      progress: 1.0,
+                                      isRefreshing: true,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          SizedBox(height: 100.h),
-                        ],
+                            SizedBox(height: 170.h),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              if (_cartCount > 0)
-                Positioned(
-                  bottom: 12.h,
-                  left: 12.w,
-                  right: 12.w,
-                  child: GestureDetector(
-                    onTap: () => context.push('/catalog/cart'),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 14.w,
-                        vertical: 12.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.mainAppColor,
-                        borderRadius: BorderRadius.circular(14.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.mainAppColor.withValues(
-                              alpha: 0.35,
-                            ),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          ElevatedButton(
-                            onPressed: () => context.push('/catalog/cart'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.2,
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12.w,
-                                vertical: 6.h,
-                              ),
-                              minimumSize: Size.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                              ),
-                            ),
-                            child: Text(
-                              'catalog.complete_order'.tr(),
-                              style: AppTextTheme.captionBold.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                'catalog.cart_count'.tr(
-                                  namedArgs: {'count': '$_cartCount'},
-                                ),
-                                style: AppTextTheme.labelMedium.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                              Text(
-                                'catalog.cart_total'.tr(
-                                  namedArgs: {
-                                    'total': cartTotal.toStringAsFixed(0),
-                                  },
-                                ),
-                                style: AppTextTheme.caption.copyWith(
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
+                if (_cartCount > 0)
+                  // Above the floating nav dock (included in padding.bottom
+                  // because the shell scaffold uses extendBody).
+                  PositionedDirectional(
+                    bottom: MediaQuery.of(context).padding.bottom + 10.h,
+                    start: 16.w,
+                    end: 16.w,
+                    child: _CartBar(count: _cartCount, total: cartTotal),
+                  ),
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _productsBody(
+    BuildContext context,
+    BaseState<GetProductModel> state,
+    List<GetProductModel> items,
+  ) {
+    if (state.status == Status.loading || state.status == Status.initial) {
+      return const ProductsShimmer();
+    }
+    if (state.status == Status.failure) {
+      return Padding(
+        padding: EdgeInsets.only(top: 60.h),
+        child: FailureWidget(
+          errorMessage: state.errorMessage ?? 'common.error'.tr(),
+          onRetry: () async => context.read<GetProductCubit>().add(
+            LoadFirstPage<GetProductModel>(params: _chipIdx),
+          ),
+        ),
+      );
+    }
+    if (items.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.only(top: 60.h),
+        child: Column(
+          children: [
+            Container(
+              width: 84.w,
+              height: 84.w,
+              decoration: BoxDecoration(
+                color: AppColors.mainLight,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.search_off_rounded,
+                color: AppColors.mainAppColor,
+                size: 36.sp,
+              ),
+            ),
+            Gap(14.h),
+            Text('catalog.no_products'.tr(), style: AppTextTheme.h4),
+            Gap(4.h),
+            Text(
+              'catalog.no_products_sub'.tr(),
+              style: AppTextTheme.caption,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      itemCount: items.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12.h,
+        crossAxisSpacing: 12.w,
+        mainAxisExtent: 236.h,
+      ),
+      itemBuilder: (_, i) {
+        final item = items[i];
+        final qty = _cartItems[item.id] ?? 0;
+        return ProductCard(
+          item: item,
+          quantity: qty,
+          onIncrement: () => _increment(item),
+          onDecrement: () => _decrement(item.id),
+        );
+      },
+    );
+  }
+}
+
+/// Floating bar shown while the cart has items.
+class _CartBar extends StatelessWidget {
+  const _CartBar({required this.count, required this.total});
+
+  final int count;
+  final num total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.mainAppColor,
+      borderRadius: BorderRadius.circular(30.r),
+      elevation: 8,
+      shadowColor: AppColors.mainAppColor.withValues(alpha: 0.4),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(30.r),
+        onTap: () => context.push('/catalog/cart'),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 18.w, 8.h),
+          child: Row(
+            children: [
+              Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.shopping_bag_rounded,
+                  color: Colors.white,
+                  size: 20.sp,
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'catalog.cart_count'.tr(namedArgs: {'count': '$count'}),
+                      style: AppTextTheme.captionBold.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'catalog.cart_total'.tr(
+                        namedArgs: {'total': _formatMoney(total)},
+                      ),
+                      style: AppTextTheme.caption.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                'catalog.view_cart'.tr(),
+                style: AppTextTheme.captionBold.copyWith(color: Colors.white),
+              ),
+              SizedBox(width: 4.w),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: Colors.white,
+                size: 18.sp,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -431,247 +444,202 @@ class OrderSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final steps = [
+      (
+        Icons.fact_check_rounded,
+        'catalog.step1_title'.tr(),
+        'catalog.step1_desc'.tr(),
+        AppColors.warning,
+        AppColors.warningLight,
+      ),
+      (
+        Icons.chat_rounded,
+        'catalog.step2_title'.tr(),
+        'catalog.step2_desc'.tr(),
+        AppColors.mainAppColor,
+        AppColors.mainLight,
+      ),
+      (
+        Icons.verified_rounded,
+        'catalog.step3_title'.tr(),
+        'catalog.step3_desc'.tr(),
+        AppColors.success,
+        AppColors.successLight,
+      ),
+    ];
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.bgPrimary,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: EdgeInsets.all(22.w),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                SizedBox(height: 20.h),
-                Container(
-                  width: 90.w,
-                  height: 90.h,
-                  decoration: const BoxDecoration(
-                    color: AppColors.mainLight,
-                    shape: BoxShape.circle,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: 16.h),
+              Center(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.6, end: 1),
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.elasticOut,
+                  builder: (_, v, child) =>
+                      Transform.scale(scale: v, child: child),
+                  child: Container(
+                    width: 140.w,
+                    height: 140.w,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.secondaryLight,
+                    ),
+                    alignment: Alignment.center,
+                    child: Container(
+                      width: 90.w,
+                      height: 90.w,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.secondaryColor,
+                            AppColors.accentTeal,
+                          ],
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 48.sp,
+                      ),
+                    ),
                   ),
-                  child: Icon(
-                    Icons.check_circle_outline,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              Text(
+                'catalog.order_success_title'.tr(),
+                style: AppTextTheme.h1,
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                'catalog.order_success_sub'.tr(),
+                style: AppTextTheme.body2.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.7,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 24.h),
+              Container(
+                padding: EdgeInsets.all(18.w),
+                decoration: BoxDecoration(
+                  color: AppColors.bgSecondary,
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('catalog.what_next'.tr(), style: AppTextTheme.h4),
+                    SizedBox(height: 14.h),
+                    for (var i = 0; i < steps.length; i++)
+                      _TimelineStep(
+                        icon: steps[i].$1,
+                        title: steps[i].$2,
+                        desc: steps[i].$3,
+                        color: steps[i].$4,
+                        bg: steps[i].$5,
+                        isLast: i == steps.length - 1,
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 24.h),
+              ElevatedButton(
+                onPressed: () => context.go('/home'),
+                child: Text(
+                  'payments.return_home'.tr(),
+                  style: AppTextTheme.button,
+                ),
+              ),
+              SizedBox(height: 10.h),
+              OutlinedButton(
+                onPressed: () => context.go('/catalog'),
+                child: Text(
+                  'catalog.continue_shopping'.tr(),
+                  style: AppTextTheme.button.copyWith(
                     color: AppColors.mainAppColor,
-                    size: 44.sp,
                   ),
                 ),
-                SizedBox(height: 18.h),
-                Text(
-                  'catalog.order_success_title'.tr(),
-                  style: AppTextTheme.h1,
-                ),
-                SizedBox(height: 10.h),
-                Text(
-                  'catalog.order_success_sub'.tr(),
-                  style: AppTextTheme.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 20.h),
-                Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(14.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          'catalog.order_summary'.tr(),
-                          style: AppTextTheme.labelSmall,
-                        ),
-                        Divider(color: AppColors.border, height: 14.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '4,000 ج.م',
-                              style: AppTextTheme.labelMedium.copyWith(
-                                color: AppColors.mainAppColor,
-                              ),
-                            ),
-                            Text(
-                              'iPhone 15 + Samsung S25',
-                              style: AppTextTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 6.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '292 ج.م × 12',
-                              style: AppTextTheme.labelMedium.copyWith(
-                                color: AppColors.accentTeal,
-                              ),
-                            ),
-                            Text(
-                              'catalog.expected_installment'.tr(),
-                              style: AppTextTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 6.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '#ORD-2025-04-0045',
-                              style: AppTextTheme.labelSmall,
-                            ),
-                            Text(
-                              'catalog.order_no'.tr(),
-                              style: AppTextTheme.caption,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 14.h),
-                Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(14.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text('catalog.what_next'.tr(), style: AppTextTheme.h4),
-                        SizedBox(height: 10.h),
-                        _step(
-                          '1',
-                          'catalog.step1_title'.tr(),
-                          'catalog.step1_desc'.tr(),
-                          AppColors.warning,
-                          AppColors.warningLight,
-                        ),
-                        _step(
-                          '2',
-                          'catalog.step2_title'.tr(),
-                          'catalog.step2_desc'.tr(),
-                          AppColors.mainAppColor,
-                          AppColors.mainLight,
-                        ),
-                        _step(
-                          '3',
-                          'catalog.step3_title'.tr(),
-                          'catalog.step3_desc'.tr(),
-                          AppColors.success,
-                          AppColors.successLight,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 14.h),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 12.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.whatsappLight,
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'payments.whatsapp_sent'.tr(),
-                            style: AppTextTheme.labelSmall.copyWith(
-                              color: const Color(0xFF1A5E32),
-                            ),
-                          ),
-                          Text(
-                            '+966 501234567',
-                            style: AppTextTheme.caption.copyWith(
-                              color: const Color(0xFF2E7D32),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      Container(
-                        width: 36.w,
-                        height: 36.h,
-                        decoration: BoxDecoration(
-                          color: AppColors.whatsapp,
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        child: Icon(
-                          Icons.message,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 20.h),
-                ElevatedButton(
-                  onPressed: () => context.go('/home'),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: Size(double.infinity, 50.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                  ),
-                  child: Text('common.back'.tr(), style: AppTextTheme.button),
-                ),
-                SizedBox(height: 8.h),
-                OutlinedButton(
-                  onPressed: () => context.go('/catalog'),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.mainAppColor),
-                    minimumSize: Size(double.infinity, 50.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                  ),
-                  child: Text(
-                    'catalog.continue_shopping'.tr(),
-                    style: AppTextTheme.button.copyWith(
-                      color: AppColors.mainAppColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _step(String n, String title, String desc, Color col, Color bg) =>
-      Padding(
-        padding: EdgeInsets.only(bottom: 10.h),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: 8.w),
-            Expanded(
+class _TimelineStep extends StatelessWidget {
+  const _TimelineStep({
+    required this.icon,
+    required this.title,
+    required this.desc,
+    required this.color,
+    required this.bg,
+    required this.isLast,
+  });
+
+  final IconData icon;
+  final String title;
+  final String desc;
+  final Color color;
+  final Color bg;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Column(
+            children: [
+              Container(
+                width: 38.w,
+                height: 38.w,
+                decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+                child: Icon(icon, color: color, size: 18.sp),
+              ),
+              if (!isLast)
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    margin: EdgeInsets.symmetric(vertical: 4.h),
+                    color: AppColors.border,
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 16.h, top: 2.h),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTextTheme.labelMedium),
-                  Text(desc, style: AppTextTheme.caption.copyWith(height: 1.5)),
+                  Text(
+                    title,
+                    style: AppTextTheme.body2.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(desc, style: AppTextTheme.caption.copyWith(height: 1.6)),
                 ],
               ),
             ),
-            SizedBox(width: 10.w),
-            Container(
-              width: 24.w,
-              height: 24.h,
-              decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-              child: Center(
-                child: Text(
-                  n,
-                  style: AppTextTheme.captionBold.copyWith(color: col),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 }

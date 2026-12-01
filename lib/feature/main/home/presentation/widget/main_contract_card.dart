@@ -1,19 +1,22 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
 
+/// Compact contract card used in the home carousel.
 class MiniContractCard extends StatelessWidget {
-  final String name, id, type, progress, statusLabel;
+  final String name, id, progress, statusLabel;
   final double pct;
   final Color color, statusFg, statusBg;
   final int installment;
   final VoidCallback onTap;
+  final double? width;
+
   const MiniContractCard({
     super.key,
     required this.name,
     required this.id,
-    required this.type,
     required this.progress,
     required this.pct,
     required this.color,
@@ -22,79 +25,101 @@ class MiniContractCard extends StatelessWidget {
     required this.statusBg,
     required this.installment,
     required this.onTap,
+    this.width,
   });
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: Card(
-      margin: EdgeInsets.only(bottom: 8.h),
-      child: Padding(
-        padding: EdgeInsets.all(12.w),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: AppTextTheme.labelLarge.copyWith(fontSize: 12.sp),
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Material(
+      color: AppColors.bgSecondary,
+      borderRadius: BorderRadius.circular(22.r),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22.r),
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.all(14.w),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22.r)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40.w,
+                    height: 40.w,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(13.r),
                     ),
-                    Text('$id · $type', style: AppTextTheme.caption),
-                  ],
-                ),
-
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$installment ج.م',
-                      style: AppTextTheme.labelLarge.copyWith(
-                        color: color,
-                        fontSize: 13.sp,
-                      ),
+                    child: Icon(
+                      Icons.inventory_2_rounded,
+                      color: color,
+                      size: 20.sp,
                     ),
-                    Text('القسط الشهري', style: AppTextTheme.caption),
-                  ],
-                ),
-              ],
-            ),
-            SizedBox(height: 8.h),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20.r),
-              child: LinearProgressIndicator(
-                value: pct,
-                backgroundColor: AppColors.bgTertiary,
-                valueColor: AlwaysStoppedAnimation(color),
-                minHeight: 4.h,
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusBg,
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: AppTextTheme.captionBold.copyWith(color: statusFg),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            SizedBox(height: 6.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('$progress قسط', style: AppTextTheme.caption),
-
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 3.h,
+              SizedBox(height: 12.h),
+              Text(
+                name,
+                style: AppTextTheme.body2.copyWith(fontWeight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(id, style: AppTextTheme.caption),
+              const Spacer(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'contracts.monthly_installment'.tr(),
+                          style: AppTextTheme.caption,
+                        ),
+                        Text(
+                          '$installment ${'common.sar'.tr()}',
+                          style: AppTextTheme.h4.copyWith(color: color),
+                        ),
+                      ],
+                    ),
                   ),
-                  decoration: BoxDecoration(
-                    color: statusBg,
-                    borderRadius: BorderRadius.circular(20.r),
+                  Text(
+                    '$progress ${'home.installment_unit'.tr()}',
+                    style: AppTextTheme.caption,
                   ),
-                  child: Text(
-                    statusLabel,
-                    style: AppTextTheme.captionBold.copyWith(color: statusFg),
-                  ),
+                ],
+              ),
+              SizedBox(height: 8.h),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20.r),
+                child: LinearProgressIndicator(
+                  value: pct,
+                  backgroundColor: AppColors.bgTertiary,
+                  valueColor: AlwaysStoppedAnimation(color),
+                  minHeight: 6.h,
                 ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     ),

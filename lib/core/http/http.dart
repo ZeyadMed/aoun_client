@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:go_router/go_router.dart';
 import 'package:aoun_client/core/extensions/extensions.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/register/data/models/user_token.dart';

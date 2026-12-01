@@ -1,12 +1,14 @@
 part of 'helpers.dart';
+
 class LocationServiceMonitor {
   final BehaviorSubject<bool> _locationServiceSubject =
-  BehaviorSubject<bool>.seeded(false);
+      BehaviorSubject<bool>.seeded(false);
   StreamSubscription<bool>? _locationSubscription;
 
   Stream<bool> get locationServiceStream {
     return _locationServiceSubject.stream;
   }
+
   bool get isLocationServiceEnabled => _locationServiceSubject.value;
 
   LocationServiceMonitor() {
@@ -21,10 +23,10 @@ class LocationServiceMonitor {
     _locationSubscription = Stream.periodic(const Duration(seconds: 2))
         .asyncMap((_) => _checkLocationServiceStatus())
         .listen((isEnabled) {
-      if (_locationServiceSubject.value != isEnabled) {
-        _locationServiceSubject.add(isEnabled);
-      }
-    });
+          if (_locationServiceSubject.value != isEnabled) {
+            _locationServiceSubject.add(isEnabled);
+          }
+        });
   }
 
   Future<bool> _checkLocationServiceStatus() async {

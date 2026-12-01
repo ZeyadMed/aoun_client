@@ -28,7 +28,7 @@ class AuthServiceLocator {
     getIt.registerLazySingleton<LogoutDataSource>(
       () => LogoutDataSourceImpl(getIt()),
     );
-    getIt.registerFactory<LogoutBloc>(() => LogoutBloc(getIt(),));
+    getIt.registerFactory<LogoutBloc>(() => LogoutBloc(getIt()));
     // gprofile
     getIt.registerLazySingleton<GetProfileDataSource>(
       () => GetProfileDataSourceImpl(getIt()),

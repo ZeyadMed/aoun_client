@@ -162,7 +162,7 @@ class ApiConsumerImpl implements ApiConsumer {
         navigatorKey.currentContext ??
         AppRouter.router.routerDelegate.navigatorKey.currentContext;
     context?.showTopSnackBar(
-      message: 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى',
+      message: 'errors.session_expired'.tr(),
       type: SnackBarType.error,
     );
   }
@@ -172,43 +172,43 @@ class ApiConsumerImpl implements ApiConsumer {
       case DioExceptionType.cancel:
         navigatorKey.currentContext?.showTopSnackBar(
           type: SnackBarType.error,
-          message: 'تم الغاء الطلب',
+          message: 'errors.request_cancelled'.tr(),
         );
-        return ServerFailure(message: 'تم إلغاء الطلب');
+        return ServerFailure(message: 'errors.request_cancelled'.tr());
       case DioExceptionType.connectionTimeout:
         navigatorKey.currentContext?.showTopSnackBar(
           type: SnackBarType.error,
-          message: 'انتهت مهلة الاتصال',
+          message: 'errors.connection_timeout'.tr(),
         );
-        return ServerFailure(message: 'انتهت مهلة الاتصال');
+        return ServerFailure(message: 'errors.connection_timeout'.tr());
       case DioExceptionType.receiveTimeout:
         navigatorKey.currentContext?.showTopSnackBar(
           type: SnackBarType.error,
-          message: 'انتهت مهلة الاتصال',
+          message: 'errors.connection_timeout'.tr(),
         );
-        return ServerFailure(message: 'انتهت مهلة الاستقبال في الاتصال');
+        return ServerFailure(message: 'errors.receive_timeout'.tr());
       case DioExceptionType.sendTimeout:
         navigatorKey.currentContext?.showTopSnackBar(
           type: SnackBarType.error,
-          message: 'انتهت مهلة الاتصال',
+          message: 'errors.connection_timeout'.tr(),
         );
-        return ServerFailure(message: 'انتهت مهلة الإرسال في الاتصال');
+        return ServerFailure(message: 'errors.send_timeout'.tr());
       case DioExceptionType.transformTimeout:
         navigatorKey.currentContext?.showTopSnackBar(
           type: SnackBarType.error,
-          message: 'انتهت مهلة الاتصال',
+          message: 'errors.connection_timeout'.tr(),
         );
-        return ServerFailure(message: 'انتهت مهلة معالجة الاستجابة');
+        return ServerFailure(message: 'errors.processing_timeout'.tr());
       case DioExceptionType.badResponse:
         return _handleBadResponse(error);
       case DioExceptionType.badCertificate:
-        return ServerFailure(message: 'تعذر الاتصال');
+        return ServerFailure(message: 'errors.connection_failed'.tr());
       case DioExceptionType.connectionError:
         navigatorKey.currentContext?.showTopSnackBar(
           type: SnackBarType.error,
-          message: 'تعذر الاتصال',
+          message: 'errors.connection_failed'.tr(),
         );
-        return NetworkFailure(message: 'تعذر الاتصال');
+        return NetworkFailure(message: 'errors.connection_failed'.tr());
       case DioExceptionType.unknown:
         return UnknownFailure(message: 'Unexpected error: ${error.message}');
     }
@@ -242,7 +242,11 @@ class ApiConsumerImpl implements ApiConsumer {
         case 503:
           return ServerFailure(message: 'network failure ${error.message}');
         case 401:
-          final msg = _extractErrorMessage(decoded, textMessage, 'غير مصرح لك');
+          final msg = _extractErrorMessage(
+            decoded,
+            textMessage,
+            'errors.unauthorized'.tr(),
+          );
           return ValidationFailure(message: msg, errors: [msg]);
         case 413:
           navigatorKey.currentContext?.showTopSnackBar(
@@ -251,10 +255,10 @@ class ApiConsumerImpl implements ApiConsumer {
           );
           return ServerFailure(message: 'File size is too large');
         case 404:
-          return NotFoundFailure(message: 'لا توجد نتائج');
+          return NotFoundFailure(message: 'errors.no_results'.tr());
         case 407:
           loggerWarn('APP IS OPENED IN ANOTHER DEVICE');
-          return SyncAppFailure(message: 'تم فتح التطبيق في جهاز آخر');
+          return SyncAppFailure(message: 'errors.opened_elsewhere'.tr());
         case 402:
           return PaymentFailure(message: error.message ?? "");
 
@@ -265,7 +269,7 @@ class ApiConsumerImpl implements ApiConsumer {
           loggerWarn('VERIFYERROR');
           navigatorKey.currentContext?.showTopSnackBar(
             type: SnackBarType.error,
-            message: 'الحساب غير مفعل',
+            message: 'errors.account_inactive'.tr(),
           );
 
           final context = navigatorKey.currentContext;
@@ -281,7 +285,7 @@ class ApiConsumerImpl implements ApiConsumer {
               context.push(AppRouter.login);
             }
           }
-          return VerifyOTPFailure(message: 'خطأ في التحقق من الكود');
+          return VerifyOTPFailure(message: 'errors.code_check_failed'.tr());
       }
 
       if (decoded != null && decoded.containsKey('message')) {
@@ -341,7 +345,7 @@ class ApiConsumerImpl implements ApiConsumer {
       }
     });
 
-    final message = decoded['message'] ?? 'حدث خطأ ما';
+    final message = decoded['message'] ?? 'errors.something_wrong'.tr();
 
     if (messages.isNotEmpty) {
       navigatorKey.currentContext?.showTopSnackBar(

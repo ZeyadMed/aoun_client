@@ -2,9 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:aoun_client/core/router/app_router.dart';
 import 'package:aoun_client/core/bloc/paginated_bloc/exports.dart';
 import 'package:aoun_client/core/enum/status.dart';
-import 'package:aoun_client/core/service_locator/service_locator.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
 import 'package:aoun_client/core/widgets/widgets.dart';
@@ -16,9 +17,8 @@ class CustomLateDateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          getIt<GetOverdueInstallmentsCubit>()..getOverdueInstallments(),
+    return BlocProvider.value(
+      value: context.read<GetOverdueInstallmentsCubit>(),
       child: const _OverdueView(),
     );
   }
@@ -75,19 +75,28 @@ class _OverdueAlertCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: AppColors.errorLight,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            color: AppColors.error,
-            size: 16.sp,
+          Container(
+            width: 40.w,
+            height: 40.w,
+            decoration: BoxDecoration(
+              color: AppColors.error,
+              borderRadius: BorderRadius.circular(13.r),
+            ),
+            child: Icon(
+              Icons.priority_high_rounded,
+              color: Colors.white,
+              size: 20.sp,
+            ),
           ),
-          SizedBox(width: 8.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,11 +104,9 @@ class _OverdueAlertCard extends StatelessWidget {
                 if (installment.productName.isNotEmpty)
                   Text(
                     installment.productName,
-                    style: AppTextTheme.labelSmall.copyWith(
-                      color: AppColors.error,
-                      fontWeight: FontWeight.w700,
+                    style: AppTextTheme.captionBold.copyWith(
+                      color: AppColors.textPrimary,
                     ),
-                    textAlign: TextAlign.right,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -111,9 +118,26 @@ class _OverdueAlertCard extends StatelessWidget {
                     },
                   ),
                   style: AppTextTheme.caption.copyWith(color: AppColors.error),
-                  textAlign: TextAlign.right,
                 ),
               ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Material(
+            color: AppColors.error,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => context.go(
+                '${AppRouter.payment}?contract=${installment.contractId}',
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+                child: Text(
+                  'home.pay_now'.tr(),
+                  style: AppTextTheme.captionBold.copyWith(color: Colors.white),
+                ),
+              ),
             ),
           ),
         ],
@@ -131,14 +155,14 @@ class _OverdueShimmer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+          padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
             color: AppColors.errorLight,
-            borderRadius: BorderRadius.circular(10.r),
+            borderRadius: BorderRadius.circular(18.r),
           ),
           child: Row(
             children: [
-              const CustomShimmerWidget.circular(dimension: 16),
+              const CustomShimmerWidget.circular(dimension: 40),
               SizedBox(width: 8.w),
               Expanded(child: CustomShimmerWidget(height: 14.h)),
             ],

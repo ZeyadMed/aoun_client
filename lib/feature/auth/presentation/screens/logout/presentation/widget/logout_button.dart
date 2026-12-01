@@ -42,7 +42,7 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) => Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.bgSecondary,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
         ),
@@ -67,7 +67,7 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
               ),
               SizedBox(height: 16.h),
               Text(
-                'تسجيل الخروج',
+                'profile.log_out'.tr(),
                 style: AppTextTheme.h3.copyWith(
                   color: AppColors.textPrimary,
                   fontSize: 18.sp,
@@ -75,7 +75,7 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
               ),
               SizedBox(height: 8.h),
               Text(
-                'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+                'logout.confirm_msg'.tr(),
                 textAlign: TextAlign.center,
                 style: AppTextTheme.bodyMedium.copyWith(
                   color: AppColors.textSecondary,
@@ -92,12 +92,10 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
                         onPressed: () => Navigator.pop(ctx, false),
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(color: AppColors.border, width: 1.2),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                         child: Text(
-                          'إلغاء',
+                          'common.cancel'.tr(),
                           style: AppTextTheme.button.copyWith(
                             color: AppColors.textPrimary,
                             fontSize: 14.sp,
@@ -115,12 +113,10 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.error,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
+                          shape: const StadiumBorder(),
                         ),
                         child: Text(
-                          'تأكيد',
+                          'common.confirm'.tr(),
                           style: AppTextTheme.button.copyWith(
                             color: Colors.white,
                             fontSize: 14.sp,
@@ -153,8 +149,7 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
     required SnackBarType type,
   }) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx =
-          AppRouter.router.routerDelegate.navigatorKey.currentContext;
+      final ctx = AppRouter.router.routerDelegate.navigatorKey.currentContext;
       ctx?.showTopSnackBar(message: message, type: type);
     });
   }
@@ -164,19 +159,19 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
     return BlocListener<LogoutBloc, BaseState<void>>(
       listener: (context, state) {
         if (state.status == Status.loading) {
-          AppLoading.show(context, label: 'جاري تسجيل الخروج');
+          AppLoading.show(context, label: 'logout.loading'.tr());
         } else if (state.status == Status.success) {
           AppLoading.hide(context);
           _clearAndNavigate();
           _showSnackOnLogin(
-            message: 'تم تسجيل الخروج بنجاح',
+            message: 'logout.success'.tr(),
             type: SnackBarType.success,
           );
         } else if (state.status == Status.failure) {
           AppLoading.hide(context);
           _clearAndNavigate();
           _showSnackOnLogin(
-            message: state.errorMessage ?? 'فشل تسجيل الخروج',
+            message: state.errorMessage ?? 'logout.failed'.tr(),
             type: SnackBarType.error,
           );
         }
@@ -192,11 +187,9 @@ class _LogoutButtonViewState extends State<_LogoutButtonView> {
             style: AppTextTheme.labelLarge.copyWith(color: AppColors.error),
           ),
           style: OutlinedButton.styleFrom(
-            side: BorderSide(color: AppColors.errorLight, width: 1.5),
+            side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
             backgroundColor: AppColors.errorLight,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.r),
-            ),
+            shape: const StadiumBorder(),
           ),
         ),
       ),

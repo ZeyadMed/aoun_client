@@ -1,5 +1,6 @@
 import '../../theme/app_colors.dart';
 import '../../theme/text_styles.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,18 +16,19 @@ class DefaultExpansionTile extends StatefulWidget {
   final double radius;
   final bool initiallyExpanded;
 
-  const DefaultExpansionTile(
-      {super.key,
-      required this.name,
-      this.image = '',
-      this.options,
-      this.onTap,
-      this.optionsWidget,
-      this.backgroundColor,
-      this.iconColor,
-      this.textColor,
-      this.radius = 0,
-      this.initiallyExpanded = false});
+  const DefaultExpansionTile({
+    super.key,
+    required this.name,
+    this.image = '',
+    this.options,
+    this.onTap,
+    this.optionsWidget,
+    this.backgroundColor,
+    this.iconColor,
+    this.textColor,
+    this.radius = 0,
+    this.initiallyExpanded = false,
+  });
 
   @override
   State<DefaultExpansionTile> createState() => _DefaultExpansionTileState();
@@ -51,10 +53,11 @@ class _DefaultExpansionTileState extends State<DefaultExpansionTile> {
           borderRadius: BorderRadius.circular(widget.radius),
         ),
         collapsedShape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(widget.radius),
-            side: !isOpen
-                ? const BorderSide(color: Colors.grey, width: 0.5)
-                : BorderSide.none),
+          borderRadius: BorderRadius.circular(widget.radius),
+          side: !isOpen
+              ? const BorderSide(color: Colors.grey, width: 0.5)
+              : BorderSide.none,
+        ),
         // Keep header color as primary whether expanded or not
         backgroundColor: widget.backgroundColor ?? AppColors.primaryColor,
         collapsedBackgroundColor:
@@ -80,10 +83,8 @@ class _DefaultExpansionTileState extends State<DefaultExpansionTile> {
                 bottomRight: Radius.circular(widget.radius),
               ),
             ),
-            child: Column(
-              children: widget.optionsWidget ?? options(context),
-            ),
-          )
+            child: Column(children: widget.optionsWidget ?? options(context)),
+          ),
         ],
       ),
     );
@@ -94,10 +95,8 @@ class _DefaultExpansionTileState extends State<DefaultExpansionTile> {
       widget.image,
       width: 30.w,
       height: 30.h,
-      errorBuilder: (context, error, stackTrace) => SizedBox(
-        width: 30.w,
-        height: 30.w,
-      ),
+      errorBuilder: (context, error, stackTrace) =>
+          SizedBox(width: 30.w, height: 30.w),
     );
   }
 
@@ -112,31 +111,30 @@ class _DefaultExpansionTileState extends State<DefaultExpansionTile> {
     );
   }
 
-  options(BuildContext context) => List.generate(
-        (widget.options ?? []).length,
-        (index) {
-          return InkWell(
-            onTap: () {
-              widget.onTap?.call(index);
-            },
-            child: Container(
-              width: double.infinity,
-              alignment: Alignment.centerLeft,
-              padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 10.w),
-              margin: EdgeInsets.symmetric(vertical: 5.h, horizontal: 10.w),
-              decoration: BoxDecoration(
-                // ignore: deprecated_member_use
-                border: Border.all(color: AppColors.greyColor.withOpacity(.5)),
-              ),
-              child: Text(
-                (widget.options ?? [])[index],
-                style: TextStyle(
-                    fontSize: 15.sp,
-                    color: AppColors.lightTextColor,
-                    fontWeight: FontWeight.bold),
+  options(BuildContext context) =>
+      List.generate((widget.options ?? []).length, (index) {
+        return InkWell(
+          onTap: () {
+            widget.onTap?.call(index);
+          },
+          child: Container(
+            width: double.infinity,
+            alignment: Alignment.centerLeft,
+            padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 10.w),
+            margin: EdgeInsets.symmetric(vertical: 5.h, horizontal: 10.w),
+            decoration: BoxDecoration(
+              // ignore: deprecated_member_use
+              border: Border.all(color: AppColors.greyColor.withOpacity(.5)),
+            ),
+            child: Text(
+              (widget.options ?? [])[index],
+              style: TextStyle(
+                fontSize: 15.sp,
+                color: AppColors.lightTextColor,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          );
-        },
-      );
+          ),
+        );
+      });
 }

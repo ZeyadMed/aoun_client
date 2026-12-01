@@ -28,9 +28,9 @@ class StarRatingWidget extends StatefulWidget {
     this.precision = 1.0, // Use integer steps (1..maxRating)
     this.onRatingSubmitted,
   }) : assert(
-  initialRating >= 1 && initialRating <= maxRating,
-  'Rating must be between 1 and maxRating',
-  );
+         initialRating >= 1 && initialRating <= maxRating,
+         'Rating must be between 1 and maxRating',
+       );
 
   @override
   State<StarRatingWidget> createState() => _StarRatingWidgetState();
@@ -50,12 +50,14 @@ class _StarRatingWidgetState extends State<StarRatingWidget> {
 
   // Calculate the rating based on the horizontal position and text direction.
   double _calculateRating(double dx, TextDirection textDirection) {
-    final totalWidth = widget.maxRating * widget.size +
+    final totalWidth =
+        widget.maxRating * widget.size +
         (widget.maxRating - 1) * widget.spacing;
 
     // If in RTL, invert the coordinate.
-    final adjustedDx =
-    textDirection == TextDirection.rtl ? totalWidth - dx : dx;
+    final adjustedDx = textDirection == TextDirection.rtl
+        ? totalWidth - dx
+        : dx;
 
     double rawRating = adjustedDx / (widget.size + widget.spacing);
     // Clamp to allowable range then round to nearest integer step.
@@ -74,7 +76,10 @@ class _StarRatingWidgetState extends State<StarRatingWidget> {
     widget.onRatingChanged(newRating);
   }
 
-  void _handleDragUpdate(DragUpdateDetails details, TextDirection textDirection) {
+  void _handleDragUpdate(
+    DragUpdateDetails details,
+    TextDirection textDirection,
+  ) {
     final newRating = _calculateRating(details.localPosition.dx, textDirection);
     if (_dragRating != newRating) {
       setState(() {
@@ -131,7 +136,9 @@ class _StarRatingWidgetState extends State<StarRatingWidget> {
                 mainAxisSize: MainAxisSize.min,
                 children: List.generate(widget.maxRating, (index) {
                   return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: widget.spacing / 2),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: widget.spacing / 2,
+                    ),
                     child: _buildStar(index, displayRating),
                   );
                 }),
@@ -143,7 +150,8 @@ class _StarRatingWidgetState extends State<StarRatingWidget> {
           const SizedBox(width: 8),
           Text(
             displayRating.toStringAsFixed(0),
-            style: widget.ratingTextStyle ??
+            style:
+                widget.ratingTextStyle ??
                 TextStyle(
                   fontSize: widget.size * 0.6,
                   fontWeight: FontWeight.bold,

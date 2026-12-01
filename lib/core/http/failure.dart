@@ -12,7 +12,7 @@ class ValidationFailure extends Failure {
   final List<String> errors;
 
   ValidationFailure({required String message, required this.errors})
-      : super(message);
+    : super(message);
 }
 
 class ConnectionFailure extends Failure {
@@ -37,7 +37,8 @@ class UnknownFailure extends Failure {
 
 class ParsingFailure extends Failure {
   ParsingFailure({required String message}) : super(message);
-  @override toString(){
+  @override
+  toString() {
     return message;
   }
 }
@@ -73,6 +74,7 @@ class SyncAppFailure extends Failure {
 class NotFoundFailure extends Failure {
   NotFoundFailure({required String message}) : super(message);
 }
+
 class GoogleMapsFailure extends Failure {
   GoogleMapsFailure({required String message}) : super(message);
 }

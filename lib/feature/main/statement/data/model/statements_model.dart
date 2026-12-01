@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import 'statement_model.dart';
 
 class StatementsModel extends Equatable {

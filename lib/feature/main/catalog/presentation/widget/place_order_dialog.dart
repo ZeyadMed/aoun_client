@@ -51,7 +51,7 @@ class _PlaceOrderDialogState extends State<PlaceOrderDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.bgSecondary,
       insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       child: SingleChildScrollView(
@@ -80,7 +80,7 @@ class _PlaceOrderDialogState extends State<PlaceOrderDialog> {
                 ),
                 SizedBox(height: 12.h),
                 Text(
-                  'تأكيد الطلبية',
+                  'dialogs.order_title'.tr(),
                   textAlign: TextAlign.center,
                   style: AppTextTheme.h3.copyWith(
                     fontSize: 17.sp,
@@ -89,16 +89,16 @@ class _PlaceOrderDialogState extends State<PlaceOrderDialog> {
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'املأ بيانات التوصيل لإتمام الطلب',
+                  'dialogs.order_sub'.tr(),
                   textAlign: TextAlign.center,
                   style: AppTextTheme.caption.copyWith(
                     color: AppColors.textSecondary,
                   ),
                 ),
                 SizedBox(height: 18.h),
-                _FieldLabel(label: 'عنوان التوصيل'),
+                _FieldLabel(label: 'dialogs.delivery_address'.tr()),
                 Customtextfield(
-                  hintText: 'أدخل العنوان كامل',
+                  hintText: 'dialogs.address_hint'.tr(),
                   textEditingController: _addressCtrl,
                   prefix: Icon(
                     Icons.location_on_outlined,
@@ -108,18 +108,18 @@ class _PlaceOrderDialogState extends State<PlaceOrderDialog> {
                   borderRadious: 12.r,
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) {
-                      return 'العنوان مطلوب';
+                      return 'dialogs.address_required'.tr();
                     }
                     if (v.trim().length < 5) {
-                      return 'العنوان يجب ألا يقل عن 5 أحرف';
+                      return 'dialogs.address_short'.tr();
                     }
                     return null;
                   },
                 ),
                 SizedBox(height: 12.h),
-                _FieldLabel(label: 'تاريخ التوصيل المفضل'),
+                _FieldLabel(label: 'dialogs.delivery_date'.tr()),
                 Customtextfield(
-                  hintText: 'اختر التاريخ',
+                  hintText: 'dialogs.pick_date'.tr(),
                   textEditingController: _dateCtrl,
                   prefix: Icon(
                     Icons.calendar_today_rounded,
@@ -130,19 +130,20 @@ class _PlaceOrderDialogState extends State<PlaceOrderDialog> {
                   onDateSelected: (date) =>
                       setState(() => _selectedDate = date),
                   validator: (v) {
-                    if (_selectedDate == null) return 'التاريخ مطلوب';
+                    if (_selectedDate == null)
+                      return 'dialogs.date_required'.tr();
                     if (_selectedDate!.isBefore(
                       DateTime.now().subtract(const Duration(days: 1)),
                     )) {
-                      return 'التاريخ يجب أن يكون اليوم أو بعده';
+                      return 'dialogs.date_past'.tr();
                     }
                     return null;
                   },
                 ),
                 SizedBox(height: 12.h),
-                _FieldLabel(label: 'ملاحظات (اختياري)'),
+                _FieldLabel(label: 'dialogs.notes'.tr()),
                 Customtextfield(
-                  hintText: 'أي ملاحظات إضافية...',
+                  hintText: 'dialogs.notes_hint'.tr(),
                   textEditingController: _notesCtrl,
                   prefix: Icon(
                     Icons.note_alt_outlined,
@@ -167,7 +168,7 @@ class _PlaceOrderDialogState extends State<PlaceOrderDialog> {
                           ),
                         ),
                         child: Text(
-                          'إلغاء',
+                          'common.cancel'.tr(),
                           style: AppTextTheme.labelMedium.copyWith(
                             color: AppColors.textPrimary,
                           ),
@@ -187,7 +188,7 @@ class _PlaceOrderDialogState extends State<PlaceOrderDialog> {
                           ),
                         ),
                         child: Text(
-                          'تأكيد',
+                          'common.confirm'.tr(),
                           style: AppTextTheme.labelMedium.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,

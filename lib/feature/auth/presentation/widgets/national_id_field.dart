@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:aoun_client/core/helpers/validators.dart';
-import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/widgets/widgets.dart';
 
 class NationalIdField extends StatelessWidget {
@@ -20,10 +19,9 @@ class NationalIdField extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomTextFormField(
       controller: controller,
-      hintText: hintText ?? '05xxxxxxxxx',
-      prefixIcon: Icons.phone_android,
-      keyboardType: TextInputType.phone,
-      borderColor: AppColors.border,
+      hintText: hintText ?? 'auth.national_id_hint',
+      prefixIcon: Icons.badge_outlined,
+      keyboardType: TextInputType.number,
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(14),

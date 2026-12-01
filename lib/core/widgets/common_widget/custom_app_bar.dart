@@ -1,17 +1,20 @@
 import 'package:easy_localization/easy_localization.dart';
+
 import '../../theme/text_styles.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const CustomAppBar(
-      {super.key,
-      this.title,
-      this.bottom,
-      this.actions,
-      this.leading,
-      this.backgroundColor,
-      this.titleStyle});
+  const CustomAppBar({
+    super.key,
+    this.title,
+    this.bottom,
+    this.actions,
+    this.leading,
+    this.backgroundColor,
+    this.titleStyle,
+  });
   final String? title;
   final Color? backgroundColor;
   final TextStyle? titleStyle;

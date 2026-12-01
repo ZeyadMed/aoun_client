@@ -1,4 +1,5 @@
 part of 'helpers.dart';
+
 typedef SyncCallback = Future<void> Function();
 
 class SyncManager {
@@ -18,4 +19,3 @@ class SyncManager {
     }
   }
 }
-

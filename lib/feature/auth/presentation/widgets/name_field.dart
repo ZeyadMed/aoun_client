@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/helpers/validators.dart';
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/widgets/widgets.dart';
+import '../../../../core/helpers/validators.dart';
+import '../../../../core/widgets/widgets.dart';
 
 class NameField extends StatelessWidget {
   final TextEditingController controller;
@@ -13,9 +12,8 @@ class NameField extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomTextFormField(
       controller: controller,
-      hintText: 'محمد عبدالله',
+      hintText: 'auth.name_hint',
       prefixIcon: Icons.person_outline,
-      borderColor: AppColors.border,
       validator: Validators.displayNameValidator,
     );
   }

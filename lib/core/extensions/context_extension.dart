@@ -1,6 +1,5 @@
 part of "extensions.dart";
 
-
 extension ContextExtensions on BuildContext {
   double get screenHeight => MediaQuery.of(this).size.height;
 
@@ -113,8 +112,8 @@ extension ContextExtensions on BuildContext {
   // }
 
   void showTapAgainToExit({
-    String message = 'اضغط مرة اخرى للخروج',
-    Color color = Colors.grey,
+    String? message,
+    Color? color,
     IconData icon = Icons.logout,
   }) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -129,16 +128,16 @@ extension ContextExtensions on BuildContext {
             children: [
               Expanded(
                 child: Text(
-                  message,
-                  style: AppTextTheme.bodyMedium.copyWith(color: Colors.black),
+                  message ?? 'core.tap_again_to_exit'.tr(),
+                  style: AppTextTheme.body2,
                   textAlign: TextAlign.center,
                 ),
               ),
               const SizedBox(width: 10),
-              Icon(icon, color: color),
+              Icon(icon, color: color ?? AppColors.textSecondary),
             ],
           ),
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.bgSecondary,
           behavior: SnackBarBehavior.floating,
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
           margin: const EdgeInsets.only(bottom: 25, right: 20, left: 20),
@@ -151,12 +150,9 @@ extension ContextExtensions on BuildContext {
     showDialog(
       context: this,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(5),
-        ),
         content: Text(
           text,
-          style: AppTextTheme.bodyMedium.copyWith(color: Colors.black),
+          style: AppTextTheme.body1,
           textAlign: TextAlign.center,
         ),
         contentPadding: const EdgeInsets.all(20).copyWith(bottom: 40),
@@ -175,16 +171,13 @@ extension ContextExtensions on BuildContext {
       builder: (_) => PopScope(
         canPop: canPop,
         child: AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
-          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const CircularProgressIndicator.adaptive(),
               Gaps.v18(),
               Text(
-                message ?? '...تحميل البيانات',
+                message ?? 'common.loading'.tr(),
                 style: theme.textTheme.titleLarge!,
                 textAlign: TextAlign.center,
               ),
@@ -215,20 +208,20 @@ extension ContextExtensions on BuildContext {
 
     switch (type) {
       case SnackBarType.success:
-        backgroundColor = Colors.green;
-        icon = CupertinoIcons.check_mark_circled_solid;
+        backgroundColor = AppColors.success;
+        icon = Icons.check_rounded;
         break;
       case SnackBarType.error:
-        backgroundColor = Colors.red;
-        icon = CupertinoIcons.exclamationmark_octagon_fill;
+        backgroundColor = AppColors.error;
+        icon = Icons.priority_high_rounded;
         break;
       case SnackBarType.warning:
-        backgroundColor = HexColor.secondaryColor;
-        icon = CupertinoIcons.exclamationmark_triangle_fill;
+        backgroundColor = AppColors.warning;
+        icon = Icons.warning_amber_rounded;
         break;
       case SnackBarType.info:
-        backgroundColor = Colors.blue;
-        icon = CupertinoIcons.info_circle_fill;
+        backgroundColor = AppColors.info;
+        icon = Icons.info_outline_rounded;
         break;
     }
 
@@ -239,18 +232,23 @@ extension ContextExtensions on BuildContext {
       reverseDuration: const Duration(milliseconds: 300),
     );
 
-    final curvedAnimation =
-        CurvedAnimation(parent: animationController, curve: Curves.easeOutBack);
+    final curvedAnimation = CurvedAnimation(
+      parent: animationController,
+      curve: Curves.easeOutBack,
+    );
 
     final overlayEntry = OverlayEntry(
       builder: (context) => AnimatedBuilder(
         animation: curvedAnimation,
         builder: (context, child) {
-          final slideOffset =
-              Tween<Offset>(begin: const Offset(0, -1.0), end: Offset.zero)
-                  .animate(curvedAnimation);
-          final opacity =
-              Tween<double>(begin: 0.0, end: 1.0).animate(curvedAnimation);
+          final slideOffset = Tween<Offset>(
+            begin: const Offset(0, -1.0),
+            end: Offset.zero,
+          ).animate(curvedAnimation);
+          final opacity = Tween<double>(
+            begin: 0.0,
+            end: 1.0,
+          ).animate(curvedAnimation);
 
           return Positioned(
             left: 16,
@@ -263,29 +261,38 @@ extension ContextExtensions on BuildContext {
                 child: Material(
                   color: Colors.transparent,
                   child: Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: backgroundColor,
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.bgSecondary,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: backgroundColor.withValues(alpha: 0.35),
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: backgroundColor.withValues(alpha: 0.4),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
                         ),
                       ],
                     ),
                     child: Row(
                       children: [
-                        Icon(icon, color: Colors.white),
-                        const SizedBox(width: 10),
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: backgroundColor,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(icon, color: Colors.white, size: 20),
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             message,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
+                            style: AppTextTheme.body2.copyWith(
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -313,5 +320,6 @@ extension ContextExtensions on BuildContext {
       animationController.dispose();
     });
   }
+
   bool get isDarkMode => theme.brightness == Brightness.dark;
 }

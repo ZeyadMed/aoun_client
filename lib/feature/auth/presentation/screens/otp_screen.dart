@@ -1,39 +1,26 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../main/catalog/presentation/widget/widgets/auth_header.dart';
+import '../../../../core/router/app_router.dart';
+import '../widgets/auth_scaffold.dart';
 import 'verify_otp/presentation/screen/verify_otp_body.dart';
 
 class OtpScreen extends StatelessWidget {
   final String phone;
   final String type;
 
-  const OtpScreen({
-    super.key,
-    required this.phone,
-    required this.type,
-  });
+  const OtpScreen({super.key, required this.phone, required this.type});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          AuthHeader(
-            title: 'auth.otp_title'.tr(),
-            subtitle: '${'auth.otp_subtitle'.tr()} +966 $phone',
-            gradient: false,
-            decorative: false,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(22.w),
-              child: VerifyOtpBody(phone: phone, type: type),
-            ),
-          ),
-        ],
-      ),
+    return AuthScaffold(
+      onBack: () =>
+          context.canPop() ? context.pop() : context.go(AppRouter.login),
+      icon: Icons.sms_rounded,
+      title: 'auth.otp_enter'.tr(),
+      subtitle: '${'auth.otp_sent_to'.tr()} $phone',
+      child: VerifyOtpBody(phone: phone, type: type),
     );
   }
 }

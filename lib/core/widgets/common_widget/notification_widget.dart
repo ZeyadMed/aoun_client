@@ -1,4 +1,7 @@
+import 'package:aoun_client/core/theme/app_colors.dart';
+
 import '../../theme/text_styles.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -53,12 +56,12 @@ class NotificationWidget extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.all(8.h),
                   decoration: BoxDecoration(
-                    color: Color(0xffefe2e4),
+                    color: AppColors.mainLight,
                     borderRadius: BorderRadius.circular(50),
                   ),
                   child: Icon(
                     icon ?? Icons.notifications,
-                    color: Color(0xff7D151E),
+                    color: AppColors.mainAppColor,
                     size: 20,
                   ),
                 ),

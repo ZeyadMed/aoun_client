@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -29,10 +30,12 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_theme.dart';
 import '../../../../../core/widgets/stateless/failure_widget.dart';
 import '../../../../../core/widgets/widgets.dart';
+import '../../../../../core/widgets/stateful/bouncing_refresh.dart';
+import '../../../contracts/presentation/widget/ui_kit.dart'
+    show PageTopBar;
 import '../../data/model/get_product_model.dart';
 import '../bloc/get_product_cubit.dart';
 
-part 'bouncing_refresh.dart';
 part 'cart_empty_state.dart';
 part 'cart_item_tile.dart';
 part 'cart_shimmer.dart';

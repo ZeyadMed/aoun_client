@@ -1,6 +1,6 @@
-
 import '../../helpers/helpers.dart';
 import '../../theme/app_colors.dart';
+
 import 'package:flutter/material.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 
@@ -35,12 +35,13 @@ class IntelPhoneTextField extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
-      initialValue: initialValue?? '',
+      initialValue: initialValue ?? '',
       controller: controller,
       disableAutoFillHints: false,
       initialCountryCode: 'EG',
-      languageCode:
-          Localizations.localeOf(context).languageCode == 'ar' ? 'ar' : 'en',
+      languageCode: Localizations.localeOf(context).languageCode == 'ar'
+          ? 'ar'
+          : 'en',
       onChanged: (phone) {
         logger(phone.completeNumber); // للـ debugging
         if (onPhoneChanged != null) {

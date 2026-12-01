@@ -36,13 +36,12 @@ class Validators {
     if (value == null || value.isEmpty) {
       return "emailMustBeNotEmpty".tr();
     }
-    if (!RegExp(
-      r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-    ).hasMatch(value)) {
+    if (!RegExp(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b')
+        .hasMatch(value)) {
       return "enter_vaild_email".tr();
     }
     if (!value.toLowerCase().contains('@gmail')) {
-      return 'البريد الإلكتروني يجب أن يكون من Gmail';
+      return 'errors.gmail_only'.tr();
     }
     return null;
   }

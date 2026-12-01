@@ -1,4 +1,5 @@
 import '../../theme/app_colors.dart';
+
 import 'package:flutter/material.dart';
 
 /// A segmented circular page indicator that draws a ring divided into [itemCount]
@@ -9,7 +10,7 @@ class SegmentedCircularIndicator extends StatelessWidget {
   final int itemCount;
   final double size;
   final double strokeWidth;
-  final Color activeColor;
+  final Color? activeColor;
   final Color inactiveColor;
   final VoidCallback? onTap;
 
@@ -19,8 +20,8 @@ class SegmentedCircularIndicator extends StatelessWidget {
     required this.itemCount,
     this.size = 30.0,
     this.strokeWidth = 8.0,
-    this.activeColor = AppColors.primaryColor,
-    this.inactiveColor = const Color(0xFFF0EDE8),
+    this.activeColor,
+    this.inactiveColor = const Color(0xFFE2E8F0),
     this.onTap,
   });
 
@@ -38,7 +39,7 @@ class SegmentedCircularIndicator extends StatelessWidget {
               activeIndex: currentIndex,
               segments: itemCount,
               strokeWidth: strokeWidth,
-              activeColor: activeColor,
+              activeColor: activeColor ?? AppColors.primaryColor,
               inactiveColor: inactiveColor,
             ),
           ),
@@ -49,11 +50,13 @@ class SegmentedCircularIndicator extends StatelessWidget {
               height: size * 0.50,
               width: size * 0.50,
               decoration: BoxDecoration(
-                color: activeColor,
+                color: activeColor ?? AppColors.primaryColor,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: activeColor.withValues(alpha: 0.14),
+                    color: (activeColor ?? AppColors.primaryColor).withValues(
+                      alpha: 0.14,
+                    ),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),

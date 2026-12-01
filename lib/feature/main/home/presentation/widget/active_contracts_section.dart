@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:aoun_client/core/bloc/paginated_bloc/exports.dart';
 import 'package:aoun_client/core/enum/status.dart';
 import 'package:aoun_client/core/router/app_router.dart';
-import 'package:aoun_client/core/service_locator/service_locator.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
 import 'package:aoun_client/core/widgets/widgets.dart';
@@ -20,8 +19,8 @@ class ActiveContractsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<GetRecentContractsCubit>()..getRecentContracts(),
+    return BlocProvider.value(
+      value: context.read<GetRecentContractsCubit>(),
       child: const _ActiveContractsView(),
     );
   }
@@ -41,7 +40,7 @@ class _ActiveContractsView extends StatelessWidget {
               title: 'home.active_contracts'.tr(),
               onMore: () => context.go(AppRouter.contracts),
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 10.h),
             _buildBody(context, state),
           ],
         );
@@ -58,7 +57,7 @@ class _ActiveContractsView extends StatelessWidget {
     }
     if (state.status == Status.failure) {
       return _ErrorBox(
-        message: state.errorMessage ?? 'حدث خطأ ما',
+        message: state.errorMessage ?? 'common.error'.tr(),
         onRetry: () =>
             context.read<GetRecentContractsCubit>().getRecentContracts(),
       );
@@ -69,15 +68,22 @@ class _ActiveContractsView extends StatelessWidget {
       return const _EmptyBox();
     }
 
-    return Column(
-      children: contracts
-          .map(
-            (c) => _RecentContractCard(
-              contract: c,
-              onTap: () => context.push('/contracts/${c.id}', extra: c),
-            ),
-          )
-          .toList(),
+    return SizedBox(
+      height: 196.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: contracts.length,
+        separatorBuilder: (_, _) => SizedBox(width: 12.w),
+        itemBuilder: (_, i) => _RecentContractCard(
+          contract: contracts[i],
+          width: contracts.length == 1 ? 358.w : 260.w,
+          onTap: () => context.push(
+            '/contracts/${contracts[i].id}',
+            extra: contracts[i],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -85,7 +91,12 @@ class _ActiveContractsView extends StatelessWidget {
 class _RecentContractCard extends StatelessWidget {
   final ContractModel contract;
   final VoidCallback onTap;
-  const _RecentContractCard({required this.contract, required this.onTap});
+  final double width;
+  const _RecentContractCard({
+    required this.contract,
+    required this.onTap,
+    required this.width,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -111,15 +122,15 @@ class _RecentContractCard extends StatelessWidget {
         : AppColors.successLight;
 
     final statusLabel = isLate
-        ? 'متأخر'
+        ? 'statement.late_status'.tr()
         : isEnded
         ? 'contracts.ended'.tr()
-        : 'منتظم';
+        : 'home.on_track'.tr();
 
     return MiniContractCard(
       name: contract.productName,
       id: contract.contractNo,
-      type: 'شهري',
+      width: width,
       progress: '${contract.paidInstallments}/${contract.installmentsCount}',
       pct: contract.progressPct,
       color: color,
@@ -137,54 +148,16 @@ class _ActiveContractsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: List.generate(2, (_) {
-        return Container(
-          margin: EdgeInsets.only(bottom: 8.h),
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: AppColors.bgSecondary,
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CustomShimmerWidget(height: 14.h, width: 140.w),
-                      SizedBox(height: 6.h),
-                      CustomShimmerWidget(height: 10.h, width: 90.w),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      CustomShimmerWidget(height: 14.h, width: 70.w),
-                      SizedBox(height: 6.h),
-                      CustomShimmerWidget(height: 10.h, width: 60.w),
-                    ],
-                  ),
-                ],
-              ),
-              SizedBox(height: 10.h),
-              CustomShimmerWidget(height: 4.h),
-              SizedBox(height: 8.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  CustomShimmerWidget(height: 10.h, width: 60.w),
-                  CustomShimmerWidget(height: 18.h, width: 60.w),
-                ],
-              ),
-            ],
-          ),
-        );
-      }),
+    return SizedBox(
+      height: 196.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 2,
+        separatorBuilder: (_, _) => SizedBox(width: 12.w),
+        itemBuilder: (_, _) =>
+            CustomShimmerWidget(width: 260.w, height: 196.h, radius: 22.r),
+      ),
     );
   }
 }
@@ -199,8 +172,7 @@ class _EmptyBox extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 32.h, horizontal: 16.w),
       decoration: BoxDecoration(
         color: AppColors.bgSecondary,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(22.r),
       ),
       child: Column(
         children: [
@@ -219,7 +191,7 @@ class _EmptyBox extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           Text(
-            'لا توجد عقود نشطة',
+            'home.no_active_contracts'.tr(),
             style: AppTextTheme.labelLarge.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
@@ -227,7 +199,7 @@ class _EmptyBox extends StatelessWidget {
           ),
           SizedBox(height: 4.h),
           Text(
-            'لم يتم إنشاء أي عقد حتى الآن',
+            'statement.no_contracts_sub'.tr(),
             style: AppTextTheme.caption.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -249,7 +221,7 @@ class _ErrorBox extends StatelessWidget {
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: AppColors.errorLight,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
       ),
       child: Row(
@@ -265,8 +237,8 @@ class _ErrorBox extends StatelessWidget {
           TextButton(
             onPressed: onRetry,
             child: Text(
-              'إعادة محاولة',
-              style: AppTextTheme.labelSmall.copyWith(
+              'common.retry'.tr(),
+              style: AppTextTheme.captionBold.copyWith(
                 color: AppColors.error,
                 fontWeight: FontWeight.w700,
               ),

@@ -1,6 +1,5 @@
 part of '../widgets.dart';
 
-
 class Label extends StatelessWidget {
   final String text;
   final TextStyle? style;
@@ -35,13 +34,16 @@ class Label extends StatelessWidget {
     if (!selectable) {
       return Text(
         text,
-        style: style ?? AppTextTheme.bodyLarge.copyWith(
-            decoration: decoration,
-            color: color,
-            fontSize: fontSize?.spMax,
-            
-            fontWeight: fontWeight,height: height
-        ),
+        style:
+            style ??
+            AppTextTheme.bodyLarge.copyWith(
+              decoration: decoration,
+              color: color,
+              fontSize: fontSize?.spMax,
+
+              fontWeight: fontWeight,
+              height: height,
+            ),
         softWrap: true,
         textAlign: textAlign,
         overflow: overflow,
@@ -50,18 +52,21 @@ class Label extends StatelessWidget {
     }
     return SelectableText(
       text,
-      style: style ?? AppTextTheme.bodyLarge.copyWith(
-        decoration: decoration,
-        color: color,
-        fontSize: fontSize?.spMax,
-        fontWeight: fontWeight,
-      ),
+      style:
+          style ??
+          AppTextTheme.bodyLarge.copyWith(
+            decoration: decoration,
+            color: color,
+            fontSize: fontSize?.spMax,
+            fontWeight: fontWeight,
+          ),
       textAlign: textAlign,
       maxLines: maxLines,
     );
   }
 }
-class LocalizedLabel extends Label{
+
+class LocalizedLabel extends Label {
   const LocalizedLabel({
     super.key,
     required super.text,
@@ -79,5 +84,4 @@ class LocalizedLabel extends Label{
   });
   @override
   String get text => super.text.tr();
-
 }

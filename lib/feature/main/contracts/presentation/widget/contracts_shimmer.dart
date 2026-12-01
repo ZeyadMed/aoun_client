@@ -10,15 +10,14 @@ class ContractsShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
       itemCount: itemCount,
-      separatorBuilder: (_, _) => SizedBox(height: 10.h),
+      separatorBuilder: (_, _) => SizedBox(height: 12.h),
       itemBuilder: (_, _) => Container(
-        padding: EdgeInsets.all(12.w),
+        padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
           color: AppColors.bgSecondary,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(20.r),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

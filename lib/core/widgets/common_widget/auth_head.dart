@@ -4,6 +4,7 @@ import '../../theme/text_styles.dart';
 import '../../theme/theme_mode_controller.dart';
 import '../stateless/flexiable_image.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';

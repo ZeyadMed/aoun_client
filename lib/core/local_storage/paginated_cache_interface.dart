@@ -1,6 +1,5 @@
 part of 'local_storage.dart';
 
-
 abstract interface class IPaginatedCache<T> {
   const IPaginatedCache();
 
@@ -10,4 +9,3 @@ abstract interface class IPaginatedCache<T> {
 
   Future<void> clearCachedPage({required String cacheKey});
 }
-

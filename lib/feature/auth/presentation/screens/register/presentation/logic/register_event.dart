@@ -1,18 +1,18 @@
 import 'package:equatable/equatable.dart';
 
 class RegisterEvent extends Equatable {
-    final String fullname;
-    final String email;
-    final String phoneNumber;
-    final String password;
-    final String whatsappNumber;
-    final String nationalId;
-    final bool rememberMe;
-    final String address;
-    final String deviceId;
-    final String deviceInfo;
-    final String deviceToken;
-  const  RegisterEvent({
+  final String fullname;
+  final String email;
+  final String phoneNumber;
+  final String password;
+  final String whatsappNumber;
+  final String nationalId;
+  final bool rememberMe;
+  final String address;
+  final String deviceId;
+  final String deviceInfo;
+  final String deviceToken;
+  const RegisterEvent({
     required this.fullname,
     required this.email,
     required this.phoneNumber,
@@ -28,16 +28,16 @@ class RegisterEvent extends Equatable {
 
   @override
   List<Object?> get props => [
-        fullname,
-        email,
-        phoneNumber,
-        password,
-        whatsappNumber,
-        nationalId,
-        rememberMe,
-        address,
-        deviceId,
-        deviceInfo,
-        deviceToken,
-      ];
+    fullname,
+    email,
+    phoneNumber,
+    password,
+    whatsappNumber,
+    nationalId,
+    rememberMe,
+    address,
+    deviceId,
+    deviceInfo,
+    deviceToken,
+  ];
 }

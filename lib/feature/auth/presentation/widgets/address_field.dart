@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/helpers/validators.dart';
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/widgets/widgets.dart';
+import '../../../../core/helpers/validators.dart';
+import '../../../../core/widgets/widgets.dart';
 
 class AddressField extends StatelessWidget {
   final TextEditingController controller;
@@ -13,9 +12,8 @@ class AddressField extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomTextFormField(
       controller: controller,
-      hintText: 'الرياض، حي النرجس',
+      hintText: 'auth.address_hint',
       prefixIcon: Icons.location_on_outlined,
-      borderColor: AppColors.border,
       validator: Validators.cityValidator,
     );
   }

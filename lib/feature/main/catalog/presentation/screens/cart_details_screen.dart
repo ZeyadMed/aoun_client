@@ -7,16 +7,34 @@ class CartDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<GetCartCubit>(
-          create: (_) => getIt<GetCartCubit>()..getCart(),
-        ),
         BlocProvider<CreateOrderCubit>(
           create: (_) => getIt<CreateOrderCubit>(),
         ),
       ],
-      child: const _CartDetailsView(),
+      // GetCartCubit comes from the main shell; refresh it on open.
+      child: const _RefreshCartOnOpen(child: _CartDetailsView()),
     );
   }
+}
+
+class _RefreshCartOnOpen extends StatefulWidget {
+  const _RefreshCartOnOpen({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RefreshCartOnOpen> createState() => _RefreshCartOnOpenState();
+}
+
+class _RefreshCartOnOpenState extends State<_RefreshCartOnOpen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<GetCartCubit>().getCart();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _CartDetailsView extends StatelessWidget {
@@ -26,36 +44,33 @@ class _CartDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
-      appBar: AppBar(
-        backgroundColor: AppColors.mainAppColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          'تفاصيل السلة',
-          style: AppTextTheme.h4.copyWith(color: Colors.white, fontSize: 16.sp),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(
+          MediaQuery.of(context).padding.top + 96.h,
         ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => context.pop(),
-        ),
-        actions: [
-          BlocBuilder<GetCartCubit, BaseState<CartModel>>(
+        child: PageTopBar(
+          title: 'cart.title'.tr(),
+          showBack: true,
+          trailing: BlocBuilder<GetCartCubit, BaseState<CartModel>>(
             builder: (context, state) {
               final hasItems = (state.data?.items.isNotEmpty ?? false);
               if (!hasItems) return const SizedBox.shrink();
               return IconButton(
-                tooltip: 'تفريغ السلة',
-                icon: const Icon(Icons.delete_sweep_outlined),
+                tooltip: 'cart.clear'.tr(),
+                icon: Icon(
+                  Icons.delete_sweep_outlined,
+                  color: AppColors.highlight,
+                ),
                 onPressed: () => _confirmClearCart(context),
               );
             },
           ),
-        ],
+        ),
       ),
       body: BlocBuilder<GetCartCubit, BaseState<CartModel>>(
         builder: (context, state) {
-          if (state.status == Status.loading ||
+          // Keep showing the current cart while it refreshes after an edit.
+          if ((state.status == Status.loading && state.data == null) ||
               state.status == Status.initial) {
             return const CartShimmer();
           }
@@ -63,7 +78,7 @@ class _CartDetailsView extends StatelessWidget {
             return Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 60.h),
               child: FailureWidget(
-                errorMessage: state.errorMessage ?? 'حدث خطأ ما',
+                errorMessage: state.errorMessage ?? 'common.error'.tr(),
                 onRetry: () async => context.read<GetCartCubit>().getCart(),
               ),
             );
@@ -77,14 +92,22 @@ class _CartDetailsView extends StatelessWidget {
           return Column(
             children: [
               Expanded(
-                child: ListView.separated(
-                  padding: EdgeInsets.all(12.w),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => SizedBox(height: 10.h),
-                  itemBuilder: (_, i) => CartItemTile(
-                    item: items[i],
-                    onEdit: () => _openEditDialog(context, items[i]),
-                    onDelete: () => _confirmDeleteItem(context, items[i]),
+                child: BouncingRefresh(
+                  onRefresh: () => context.read<GetCartCubit>().getCart(),
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => SizedBox(height: 12.h),
+                    itemBuilder: (_, i) => CartItemTile(
+                      item: items[i],
+                      onEdit: () => _openEditDialog(context, items[i]),
+                      onDelete: () => _confirmDeleteItem(context, items[i]),
+                      onQuantityChanged: (q) =>
+                          _changeQuantity(context, items[i], q),
+                    ),
                   ),
                 ),
               ),
@@ -113,7 +136,7 @@ class _CartDetailsView extends StatelessWidget {
             ? OrderPaymentMethod.installment
             : OrderPaymentMethod.cash,
         initialInstallmentMonths: item.installmentMonths ?? 6,
-        title: 'تعديل المنتج',
+        title: 'cart.edit_title'.tr(),
         onConfirm: (method, months, quantity) async {
           final result = await cubit.updateItem(
             item.id,
@@ -123,10 +146,44 @@ class _CartDetailsView extends StatelessWidget {
               installmentMonths: method == OrderPaymentMethod.cash ? 0 : months,
             ),
           );
-          _showResultSnack(messenger, result, 'تم تعديل المنتج بنجاح');
+          _showResultSnack(messenger, result, 'cart.edited'.tr());
         },
       ),
     );
+  }
+
+  // ─── Quantity stepper ───────────────────────────────────────────
+  void _changeQuantity(BuildContext context, CartItemModel item, int qty) {
+    if (qty < 1) {
+      _confirmDeleteItem(context, item);
+      return;
+    }
+    final cubit = context.read<GetCartCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    cubit
+        .updateItem(
+          item.id,
+          UpdateCartItemModel(
+            quantity: qty,
+            paymentMethod: item.isInstallment
+                ? OrderPaymentMethod.installment
+                : OrderPaymentMethod.cash,
+            installmentMonths: item.isInstallment
+                ? (item.installmentMonths ?? 0)
+                : 0,
+          ),
+        )
+        .then(
+          (result) => result.fold(
+            (failure) => messenger.showSnackBar(
+              SnackBar(
+                content: Text(failure.message),
+                backgroundColor: AppColors.error,
+              ),
+            ),
+            (_) {},
+          ),
+        );
   }
 
   // ─── Delete one ──────────────────────────────────────────────────
@@ -135,13 +192,13 @@ class _CartDetailsView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     ConfirmDialog.show(
       context: context,
-      title: 'حذف المنتج',
-      message: 'هل تريد حذف "${item.productName}" من السلة؟',
-      confirmLabel: 'حذف',
+      title: 'cart.delete_title'.tr(),
+      message: 'cart.delete_msg'.tr(namedArgs: {'name': item.productName}),
+      confirmLabel: 'cart.delete'.tr(),
       icon: Icons.delete_outline_rounded,
       onConfirm: () async {
         final result = await cubit.deleteItem(item.id);
-        _showResultSnack(messenger, result, 'تم حذف المنتج من السلة');
+        _showResultSnack(messenger, result, 'cart.deleted'.tr());
       },
     );
   }
@@ -152,13 +209,13 @@ class _CartDetailsView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     ConfirmDialog.show(
       context: context,
-      title: 'تفريغ السلة',
-      message: 'هل تريد حذف كل المنتجات من السلة؟',
-      confirmLabel: 'تفريغ',
+      title: 'cart.clear'.tr(),
+      message: 'cart.clear_msg'.tr(),
+      confirmLabel: 'cart.clear_action'.tr(),
       icon: Icons.remove_shopping_cart_outlined,
       onConfirm: () async {
         final result = await cubit.clearCart();
-        _showResultSnack(messenger, result, 'تم تفريغ السلة');
+        _showResultSnack(messenger, result, 'cart.cleared'.tr());
       },
     );
   }
@@ -185,7 +242,7 @@ class _CartDetailsView extends StatelessWidget {
             cartCubit.getCart();
             messenger.showSnackBar(
               SnackBar(
-                content: const Text('تم تأكيد الطلبية بنجاح'),
+                content: Text('cart.order_confirmed'.tr()),
                 backgroundColor: AppColors.success,
               ),
             );

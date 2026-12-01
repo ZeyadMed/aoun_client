@@ -6,10 +6,10 @@ class SharedServiceLocator {
 
     // loggerWarn("token in sl $token");
     loggerWarn(
-        "Accept Language in sl ${navigatorKey.currentContext?.isArabic}");
-    getIt.registerLazySingleton<Dio>(
-      () {
-        return Dio(
+      "Accept Language in sl ${navigatorKey.currentContext?.isArabic}",
+    );
+    getIt.registerLazySingleton<Dio>(() {
+      return Dio(
           BaseOptions(
             baseUrl: Endpoints.baseUrl,
             connectTimeout: const Duration(seconds: 60),
@@ -18,34 +18,38 @@ class SharedServiceLocator {
               'Content-Type': 'application/json',
               'Cache-Control': 'no-cache',
               'Pragma': 'no-cache',
-              'Accept-Language':
-                  navigatorKey.currentContext?.isArabic ?? true ? 'ar' : 'en',
+              'Accept-Language': navigatorKey.currentContext?.isArabic ?? true
+                  ? 'ar'
+                  : 'en',
               // 'Authorization': 'Bearer ${token?.accessToken ?? ''}',
             },
           ),
-        )..interceptors.addAll([
-            if (kDebugMode)
-              PrettyDioLogger(
-                requestHeader: true,
-                requestBody: true,
-                responseBody: true,
-                responseHeader: false,
-                error: true,
-                compact: true,
-                enabled: true,
-                request: true,
-                maxWidth: 90,
-              ),
-          ]);
-      },
-    );
+        )
+        ..interceptors.addAll([
+          if (kDebugMode)
+            PrettyDioLogger(
+              requestHeader: true,
+              requestBody: true,
+              responseBody: true,
+              responseHeader: false,
+              error: true,
+              compact: true,
+              enabled: true,
+              request: true,
+              maxWidth: 90,
+            ),
+        ]);
+    });
     getIt.registerLazySingleton<ApiConsumer>(
-        () => ApiConsumerImpl(dio: getIt<Dio>()));
+      () => ApiConsumerImpl(dio: getIt<Dio>()),
+    );
     getIt.registerLazySingleton<GenericDataSource>(
-        () => GenericDataSource(getIt<ApiConsumer>()));
+      () => GenericDataSource(getIt<ApiConsumer>()),
+    );
     getIt.registerLazySingleton<SyncManager>(() => SyncManager());
     getIt.registerLazySingleton<ConnectivityService>(
-        () => ConnectivityService.instance);
+      () => ConnectivityService.instance,
+    );
 
     // getIt.registerLazySingleton<SyncBloc>(() => SyncBloc(syncManager: getIt<SyncManager>(), connectivityService: getIt<ConnectivityService>()));
   }

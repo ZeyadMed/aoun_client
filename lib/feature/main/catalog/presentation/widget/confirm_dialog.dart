@@ -3,8 +3,8 @@ part of 'widgets.dart';
 class ConfirmDialog extends StatelessWidget {
   final String title;
   final String message;
-  final String confirmLabel;
-  final String cancelLabel;
+  final String? confirmLabel;
+  final String? cancelLabel;
   final IconData icon;
   final Color accentColor;
   final VoidCallback onConfirm;
@@ -14,10 +14,10 @@ class ConfirmDialog extends StatelessWidget {
     required this.title,
     required this.message,
     required this.onConfirm,
-    this.confirmLabel = 'تأكيد',
-    this.cancelLabel = 'إلغاء',
+    this.confirmLabel,
+    this.cancelLabel,
     this.icon = Icons.warning_amber_rounded,
-    this.accentColor = const Color(0xFFE53935),
+    this.accentColor = const Color(0xFFDC2626),
   });
 
   static Future<void> show({
@@ -25,8 +25,8 @@ class ConfirmDialog extends StatelessWidget {
     required String title,
     required String message,
     required VoidCallback onConfirm,
-    String confirmLabel = 'تأكيد',
-    String cancelLabel = 'إلغاء',
+    String? confirmLabel,
+    String? cancelLabel,
     IconData icon = Icons.warning_amber_rounded,
     Color? accentColor,
   }) {
@@ -48,7 +48,7 @@ class ConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.bgSecondary,
       insetPadding: EdgeInsets.symmetric(horizontal: 28.w),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       child: Padding(
@@ -98,7 +98,7 @@ class ConfirmDialog extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      cancelLabel,
+                      cancelLabel ?? 'common.cancel'.tr(),
                       style: AppTextTheme.labelMedium.copyWith(
                         color: AppColors.textPrimary,
                       ),
@@ -121,7 +121,7 @@ class ConfirmDialog extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      confirmLabel,
+                      confirmLabel ?? 'common.confirm'.tr(),
                       style: AppTextTheme.labelMedium.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,

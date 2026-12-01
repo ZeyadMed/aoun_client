@@ -27,15 +27,17 @@ class DividerWithText extends StatelessWidget {
     final effectiveTextColor =
         textColor ?? (context.isDarkMode ? Colors.white54 : Colors.black45);
     final effectiveFontSize =
-      fontSize ?? context.responsiveValue<double>(smallMobile: 20, mobile: 22, tablet: 24);
+        fontSize ??
+        context.responsiveValue<double>(
+          smallMobile: 20,
+          mobile: 22,
+          tablet: 24,
+        );
 
     return Row(
       children: [
         Expanded(
-          child: Divider(
-            color: effectiveDividerColor,
-            thickness: thickness,
-          ),
+          child: Divider(color: effectiveDividerColor, thickness: thickness),
         ),
         SizedBox(width: spacing),
         LocalizedLabel(
@@ -48,10 +50,7 @@ class DividerWithText extends StatelessWidget {
         ),
         SizedBox(width: spacing),
         Expanded(
-          child: Divider(
-            color: effectiveDividerColor,
-            thickness: thickness,
-          ),
+          child: Divider(color: effectiveDividerColor, thickness: thickness),
         ),
       ],
     );

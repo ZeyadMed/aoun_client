@@ -33,41 +33,41 @@ class StatementModel extends Equatable {
       installments.any((i) => i.statusEnum == StatementInstallmentStatus.late);
 
   factory StatementModel.fromJson(Map<String, dynamic> json) => StatementModel(
-        contractId: (json['contractId'] as num?)?.toInt() ?? 0,
-        productId: (json['productId'] as num?)?.toInt() ?? 0,
-        productName: json['productName'] ?? '',
-        contractNumber: json['contractNumber'] ?? '',
-        purchaseDate: DateTime.tryParse(json['purchaseDate'] ?? ''),
-        totalContractAmount: (json['totalContractAmount'] as num?) ?? 0,
-        totalPaid: (json['totalPaid'] as num?) ?? 0,
-        remainingAmount: (json['remainingAmount'] as num?) ?? 0,
-        progress: StatementProgress.fromJson(
-          (json['progress'] as Map<String, dynamic>?) ?? const {},
-        ),
-        nextInstallment: json['nextInstallment'] == null
-            ? null
-            : StatementNextInstallment.fromJson(
-                json['nextInstallment'] as Map<String, dynamic>,
-              ),
-        installments: ((json['installments'] as List?) ?? const [])
-            .whereType<Map<String, dynamic>>()
-            .map(StatementInstallment.fromJson)
-            .toList(),
-      );
+    contractId: (json['contractId'] as num?)?.toInt() ?? 0,
+    productId: (json['productId'] as num?)?.toInt() ?? 0,
+    productName: json['productName'] ?? '',
+    contractNumber: json['contractNumber'] ?? '',
+    purchaseDate: DateTime.tryParse(json['purchaseDate'] ?? ''),
+    totalContractAmount: (json['totalContractAmount'] as num?) ?? 0,
+    totalPaid: (json['totalPaid'] as num?) ?? 0,
+    remainingAmount: (json['remainingAmount'] as num?) ?? 0,
+    progress: StatementProgress.fromJson(
+      (json['progress'] as Map<String, dynamic>?) ?? const {},
+    ),
+    nextInstallment: json['nextInstallment'] == null
+        ? null
+        : StatementNextInstallment.fromJson(
+            json['nextInstallment'] as Map<String, dynamic>,
+          ),
+    installments: ((json['installments'] as List?) ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(StatementInstallment.fromJson)
+        .toList(),
+  );
 
   @override
   List<Object?> get props => [
-        contractId,
-        productId,
-        productName,
-        contractNumber,
-        totalContractAmount,
-        totalPaid,
-        remainingAmount,
-        progress,
-        nextInstallment,
-        installments,
-      ];
+    contractId,
+    productId,
+    productName,
+    contractNumber,
+    totalContractAmount,
+    totalPaid,
+    remainingAmount,
+    progress,
+    nextInstallment,
+    installments,
+  ];
 }
 
 class StatementProgress extends Equatable {
@@ -95,8 +95,11 @@ class StatementProgress extends Equatable {
       );
 
   @override
-  List<Object?> get props =>
-      [paidInstallmentsCount, totalInstallmentsCount, percent];
+  List<Object?> get props => [
+    paidInstallmentsCount,
+    totalInstallmentsCount,
+    percent,
+  ];
 }
 
 class StatementNextInstallment extends Equatable {
@@ -161,6 +164,13 @@ class StatementInstallment extends Equatable {
       );
 
   @override
-  List<Object?> get props =>
-      [sequence, dueDate, amount, paidAmount, remaining, rawStatus, paidDate];
+  List<Object?> get props => [
+    sequence,
+    dueDate,
+    amount,
+    paidAmount,
+    remaining,
+    rawStatus,
+    paidDate,
+  ];
 }

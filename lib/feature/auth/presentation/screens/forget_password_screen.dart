@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../main/catalog/presentation/widget/widgets/auth_header.dart';
+import '../../../../core/router/app_router.dart';
+import '../widgets/auth_scaffold.dart';
 import 'forget_password/presentation/screen/forget_password_form.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
@@ -9,24 +11,13 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          const AuthHeader(
-            title: 'استعادة كلمة المرور',
-            subtitle: 'أدخل رقم جوالك المسجل',
-            gradient: false,
-            showBack: true,
-            decorative: false,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(22.w),
-              child: const ForgetPasswordForm(),
-            ),
-          ),
-        ],
-      ),
+    return AuthScaffold(
+      onBack: () =>
+          context.canPop() ? context.pop() : context.go(AppRouter.login),
+      icon: Icons.lock_reset_rounded,
+      title: 'auth.forgot_title'.tr(),
+      subtitle: 'auth.forgot_sub'.tr(),
+      child: const ForgetPasswordForm(),
     );
   }
 }

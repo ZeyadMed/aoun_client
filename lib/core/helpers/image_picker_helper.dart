@@ -23,7 +23,9 @@ class ImagePickerHelper {
   }
 
   static void showImagePicker(
-      BuildContext context, Function(File?) onImagePicked) {
+    BuildContext context,
+    Function(File?) onImagePicked,
+  ) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -44,22 +46,30 @@ class ImagePickerHelper {
                 title: LocalizedLabel(
                   text: "choose_image",
                   style: TextStyle(
-                      color: context.isDarkMode ? Colors.white : Colors.black,
-                      fontSize: 16),
+                    color: context.isDarkMode ? Colors.white : Colors.black,
+                    fontSize: 16,
+                  ),
                 ),
-                onTap: () => pickImage(context, onImagePicked,
-                    source: ImageSource.camera),
+                onTap: () => pickImage(
+                  context,
+                  onImagePicked,
+                  source: ImageSource.camera,
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library, color: Colors.blue),
                 title: LocalizedLabel(
                   text: "choose_from_gallery",
                   style: TextStyle(
-                      color: context.isDarkMode ? Colors.white : Colors.black,
-                      fontSize: 16),
+                    color: context.isDarkMode ? Colors.white : Colors.black,
+                    fontSize: 16,
+                  ),
                 ),
-                onTap: () => pickImage(context, onImagePicked,
-                    source: ImageSource.gallery),
+                onTap: () => pickImage(
+                  context,
+                  onImagePicked,
+                  source: ImageSource.gallery,
+                ),
               ),
             ],
           ),

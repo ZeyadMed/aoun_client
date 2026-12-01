@@ -1,7 +1,9 @@
-enum Status { initial,
+enum Status {
+  initial,
   loading,
   success,
   failure,
   isLoadingMore,
   isLoadingMoreFauilare,
-  custom }
+  custom,
+}

@@ -5,15 +5,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_theme.dart';
-import '../../../main/catalog/presentation/widget/widgets/auth_primary_button.dart';
-import '../../../main/catalog/presentation/widget/widgets/success_circle_icon.dart';
+import '../widgets/auth_primary_button.dart';
 
 class SuccessScreen extends StatelessWidget {
   final String title;
   final String subtitle;
   final String buttonLabel;
   final String nextRoute;
-  final int color;
 
   const SuccessScreen({
     super.key,
@@ -21,42 +19,74 @@ class SuccessScreen extends StatelessWidget {
     required this.subtitle,
     required this.buttonLabel,
     required this.nextRoute,
-    required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
-    final c = Color(color);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.ink,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(24.w),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SuccessCircleIcon(color: c),
-              SizedBox(height: 20.h),
+              const Spacer(),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.6, end: 1),
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.elasticOut,
+                builder: (_, v, child) =>
+                    Transform.scale(scale: v, child: child),
+                child: Container(
+                  width: 150.w,
+                  height: 150.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.highlight.withValues(alpha: 0.14),
+                    border: Border.all(
+                      color: AppColors.highlight.withValues(alpha: 0.35),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 96.w,
+                      height: 96.w,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.highlight,
+                      ),
+                      child: Icon(
+                        Icons.check_rounded,
+                        color: const Color(0xff17152B),
+                        size: 52.sp,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 28.h),
               Text(
                 title.tr(),
-                style: AppTextTheme.h1,
+                style: AppTextTheme.display2.copyWith(color: Colors.white),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 10.h),
-              if (subtitle.isNotEmpty)
+              if (subtitle.isNotEmpty) ...[
+                SizedBox(height: 10.h),
                 Text(
                   subtitle.tr(),
                   textAlign: TextAlign.center,
-                  style: AppTextTheme.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                  style: AppTextTheme.body2.copyWith(
+                    color: AppColors.onInkMuted,
                     height: 1.7,
                   ),
                 ),
-              SizedBox(height: 28.h),
+              ],
+              const Spacer(),
               AuthPrimaryButton(
                 label: buttonLabel.tr(),
                 onPressed: () => context.go(nextRoute),
-                backgroundColor: c,
+                trailingIcon: Icons.arrow_forward_rounded,
               ),
             ],
           ),

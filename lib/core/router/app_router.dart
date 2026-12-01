@@ -9,6 +9,7 @@ import '../../feature/auth/presentation/screens/forget_password_screen.dart';
 import '../../feature/auth/presentation/screens/login_screen.dart';
 import '../../feature/auth/presentation/screens/new_password_screen.dart';
 import '../../feature/auth/presentation/screens/otp_screen.dart';
+import '../../feature/auth/presentation/screens/register/presentation/screen/register_screen.dart';
 import '../../feature/auth/presentation/screens/success_screen.dart';
 import '../../feature/main/home/presentation/screens/home_screen.dart';
 import '../../feature/main/home/presentation/screens/main_screen.dart';
@@ -17,6 +18,8 @@ import '../../feature/main/payments/presentation/screens/payment_screen.dart';
 import '../../feature/main/catalog/presentation/widget/widgets.dart';
 import '../../feature/main/statement/presentation/screens/statement_screen.dart';
 import '../../feature/main/profile/presentation/screens/profile_screen.dart';
+import '../../feature/main/profile/presentation/screens/settings_screen.dart';
+import '../../feature/main/profile/presentation/screens/privacy_screen.dart';
 
 abstract class AppRouter {
   static const String root = '/';
@@ -27,9 +30,7 @@ abstract class AppRouter {
   static const String otp = '/otp';
   static const String forgetPassword = '/forgot-password';
   static const String newPassword = '/new-password';
-  static const String registerStep1 = '/register/step1';
-  static const String registerOtp = '/register/otp';
-  static const String registerStep2 = '/register/step2';
+  static const String register = '/register';
   static const String successPassword = '/success/password';
   static const String successRegister = '/success/register';
   static const String home = '/home';
@@ -42,12 +43,15 @@ abstract class AppRouter {
   static const String orderSuccess = '/catalog/order-success';
   static const String statement = '/statement';
   static const String profile = '/profile';
-
-  // Legacy aliases
-  static const String register = registerStep1;
+  static const String settings = '/profile/settings';
+  static const String privacy = '/profile/privacy';
 
   static Page<dynamic> _cupertino(GoRouterState state, Widget child) =>
       CupertinoPage<dynamic>(key: state.pageKey, child: child);
+
+  /// Root page of a bottom-nav tab: no slide transition.
+  static Page<dynamic> _tab(GoRouterState state, Widget child) =>
+      NoTransitionPage<dynamic>(key: state.pageKey, child: child);
 
   // ─── Router ──────────────────────────────────────────────────
   static final GoRouter router = GoRouter(
@@ -64,6 +68,10 @@ abstract class AppRouter {
       GoRoute(
         path: login,
         pageBuilder: (_, state) => _cupertino(state, const LoginScreen()),
+      ),
+      GoRoute(
+        path: register,
+        pageBuilder: (_, state) => _cupertino(state, const RegisterScreen()),
       ),
       GoRoute(
         path: otp,
@@ -93,7 +101,6 @@ abstract class AppRouter {
             subtitle: '',
             buttonLabel: 'auth.log_in',
             nextRoute: login,
-            color: 0xFF3B6D11,
           ),
         ),
       ),
@@ -103,74 +110,103 @@ abstract class AppRouter {
           state,
           const SuccessScreen(
             title: 'auth.account_created',
-            subtitle: '',
+            subtitle: 'auth.account_created_sub',
             buttonLabel: 'catalog.continue_shopping',
             nextRoute: home,
-            color: 0xFF3B6D11,
           ),
         ),
       ),
 
-      // Main app with bottom-nav shell
-      ShellRoute(
-        builder: (context, state, child) => MainScreen(child: child),
-        routes: [
-          GoRoute(
-            path: home,
-            pageBuilder: (_, state) => _cupertino(state, const HomeScreen()),
-          ),
-          GoRoute(
-            path: contracts,
-            pageBuilder: (_, state) => _cupertino(state, ContractsScreen()),
-          ),
-          GoRoute(
-            path: contractDetail,
-            pageBuilder: (_, state) => _cupertino(
-              state,
-              ContractDetailScreen(
-                id: int.tryParse(state.pathParameters['id'] ?? '0') ?? 0,
-                contract: state.extra as ContractModel?,
+      // Main app: one navigation stack per bottom-nav tab. Tabs keep their
+      // state and switch without a page transition.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => MainScreen(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: home,
+                pageBuilder: (_, state) => _tab(state, const HomeScreen()),
               ),
-            ),
+            ],
           ),
-          GoRoute(
-            path: payment,
-            pageBuilder: (_, state) => _cupertino(
-              state,
-              PaymentScreen(
-                contractId: int.tryParse(
-                  state.uri.queryParameters['contract'] ?? '',
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: contracts,
+                pageBuilder: (_, state) => _tab(state, ContractsScreen()),
+              ),
+              GoRoute(
+                path: contractDetail,
+                pageBuilder: (_, state) => _cupertino(
+                  state,
+                  ContractDetailScreen(
+                    id: int.tryParse(state.pathParameters['id'] ?? '0') ?? 0,
+                    contract: state.extra as ContractModel?,
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-          GoRoute(
-            path: paymentSuccess,
-            pageBuilder: (_, state) =>
-                _cupertino(state, const PaymentSuccessScreen()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: catalog,
+                pageBuilder: (_, state) => _tab(state, const CatalogScreen()),
+              ),
+              GoRoute(
+                path: cart,
+                pageBuilder: (_, state) =>
+                    _cupertino(state, const CartDetailsScreen()),
+              ),
+              GoRoute(
+                path: orderSuccess,
+                pageBuilder: (_, state) =>
+                    _cupertino(state, const OrderSuccessScreen()),
+              ),
+              GoRoute(
+                path: payment,
+                pageBuilder: (_, state) => _cupertino(
+                  state,
+                  PaymentScreen(
+                    contractId: int.tryParse(
+                      state.uri.queryParameters['contract'] ?? '',
+                    ),
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: paymentSuccess,
+                pageBuilder: (_, state) =>
+                    _cupertino(state, const PaymentSuccessScreen()),
+              ),
+            ],
           ),
-          GoRoute(
-            path: catalog,
-            pageBuilder: (_, state) => _cupertino(state, const CatalogScreen()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: statement,
+                pageBuilder: (_, state) => _tab(state, const StatementScreen()),
+              ),
+            ],
           ),
-          GoRoute(
-            path: cart,
-            pageBuilder: (_, state) =>
-                _cupertino(state, const CartDetailsScreen()),
-          ),
-          GoRoute(
-            path: orderSuccess,
-            pageBuilder: (_, state) =>
-                _cupertino(state, const OrderSuccessScreen()),
-          ),
-          GoRoute(
-            path: statement,
-            pageBuilder: (_, state) =>
-                _cupertino(state, const StatementScreen()),
-          ),
-          GoRoute(
-            path: profile,
-            pageBuilder: (_, state) => _cupertino(state, const ProfileScreen()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: profile,
+                pageBuilder: (_, state) => _tab(state, const ProfileScreen()),
+              ),
+              GoRoute(
+                path: settings,
+                pageBuilder: (_, state) =>
+                    _cupertino(state, const SettingsScreen()),
+              ),
+              GoRoute(
+                path: privacy,
+                pageBuilder: (_, state) =>
+                    _cupertino(state, const PrivacyScreen()),
+              ),
+            ],
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import '../../extensions/extensions.dart';
 import '../../theme/app_colors.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 
 class CustomHeaderAppbar extends StatelessWidget
@@ -18,7 +19,7 @@ class CustomHeaderAppbar extends StatelessWidget
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.primaryColor,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(20),

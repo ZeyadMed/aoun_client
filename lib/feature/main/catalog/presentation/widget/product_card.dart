@@ -1,5 +1,9 @@
 part of 'widgets.dart';
 
+String _formatMoney(num value) => value
+    .toStringAsFixed(value.truncateToDouble() == value ? 0 : 2)
+    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
+
 class ProductCard extends StatelessWidget {
   final GetProductModel item;
   final int quantity;
@@ -26,176 +30,193 @@ class ProductCard extends StatelessWidget {
     return path.startsWith('/') ? '$base$path' : '$base/$path';
   }
 
-  String _formatNumber(num value) => value
-      .toStringAsFixed(value.truncateToDouble() == value ? 0 : 2)
-      .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
+  /// Cheapest monthly plan, shown as "from X / month".
+  InstallmentPlanModel? get _bestPlan {
+    if (item.installmentPlans.isEmpty) return null;
+    return item.installmentPlans.reduce(
+      (a, b) => a.monthlyInstallment <= b.monthlyInstallment ? a : b,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = _resolveImage();
     final stock = item.availableQuantity;
     final isOut = stock <= 0;
     final isLow = stock > 0 && stock <= 2;
+    final plan = _bestPlan;
+    final sar = 'common.sar'.tr();
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: inCart
-              ? AppColors.mainAppColor
-              : AppColors.border.withValues(alpha: 0.6),
-          width: inCart ? 1.5 : 1,
+    void add() {
+      HapticFeedback.lightImpact();
+      onIncrement();
+    }
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 220),
+      // Sold-out products stay visible but faded instead of a dead button.
+      opacity: isOut ? 0.55 : 1,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        decoration: BoxDecoration(
+          color: AppColors.bgSecondary,
+          borderRadius: BorderRadius.circular(26.r),
+          border: Border.all(
+            color: inCart ? AppColors.highlight : Colors.transparent,
+            width: 2,
+          ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _ProductImage(
-            imageUrl: imageUrl,
-            stockBadge: _StockBadge(isOut: isOut, isLow: isLow, stock: stock),
-            profitRatePercent: item.profitRatePercent,
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(8.w, 8.h, 8.w, 8.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.name,
-                  style: AppTextTheme.h4.copyWith(
-                    fontSize: 12.sp,
-                    color: AppColors.textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (item.description.isNotEmpty) ...[
-                  SizedBox(height: 2.h),
-                  Text(
-                    item.description,
-                    style: AppTextTheme.caption.copyWith(
-                      color: AppColors.textSecondary,
-                      fontSize: 9.sp,
-                      height: 1.3,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-                SizedBox(height: 6.h),
-                _PriceTag(price: _formatNumber(item.cashPrice)),
-                if (item.installmentPlans.isNotEmpty) ...[
-                  SizedBox(height: 6.h),
-                  _InstallmentPlans(plans: item.installmentPlans),
-                ],
-                SizedBox(height: 8.h),
-                SizedBox(
-                  height: 30.h,
-                  width: double.infinity,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    transitionBuilder: (child, anim) =>
-                        ScaleTransition(scale: anim, child: child),
-                    child: isOut
-                        ? _DisabledButton(key: const ValueKey('out'))
-                        : inCart
-                            ? _QuantitySelector(
-                                key: const ValueKey('qty'),
-                                quantity: quantity,
-                                maxQuantity: stock,
-                                onIncrement: onIncrement,
-                                onDecrement: onDecrement,
-                              )
-                            : _AddToCartButton(
-                                key: const ValueKey('add'),
-                                onTap: onIncrement,
-                              ),
-                  ),
-                ),
-              ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _ProductImage(
+              imageUrl: _resolveImage(),
+              // One badge only, and only when stock needs attention.
+              stockBadge: isOut || isLow
+                  ? _StockBadge(isOut: isOut, isLow: isLow, stock: stock)
+                  : null,
             ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(12.w, 0, 10.w, 10.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      style: AppTextTheme.body2.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const Spacer(),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Installment-first pricing: monthly is the
+                              // headline, cash price is secondary.
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: _formatMoney(
+                                          plan?.monthlyInstallment ??
+                                              item.cashPrice,
+                                        ),
+                                        style: AppTextTheme.h4.copyWith(
+                                          color: AppColors.textPrimary,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 16.sp,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: plan != null
+                                            ? ' $sar ${'catalog.per_month'.tr()}'
+                                            : ' $sar',
+                                        style: AppTextTheme.caption.copyWith(
+                                          fontSize: 10.sp,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (plan != null)
+                                Text(
+                                  '${'catalog.cash'.tr()} ${_formatMoney(item.cashPrice)} $sar',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextTheme.caption.copyWith(
+                                    fontSize: 10.sp,
+                                    height: 1.3,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 6.w),
+                        if (!isOut)
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            transitionBuilder: (child, anim) =>
+                                ScaleTransition(scale: anim, child: child),
+                            child: inCart
+                                ? _QuantityPill(
+                                    key: const ValueKey('qty'),
+                                    quantity: quantity,
+                                    maxQuantity: stock,
+                                    onIncrement: add,
+                                    onDecrement: onDecrement,
+                                  )
+                                : _RoundButton(
+                                    key: const ValueKey('add'),
+                                    icon: Icons.add_rounded,
+                                    onTap: add,
+                                  ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  const _RoundButton({super.key, required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(13.r),
+    );
+    return Material(
+      color: enabled ? AppColors.ink : AppColors.bgTertiary,
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: onTap,
+        child: SizedBox(
+          width: 38.w,
+          height: 38.w,
+          child: Icon(
+            icon,
+            size: 20.sp,
+            color: enabled ? AppColors.highlight : AppColors.textHint,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AddToCartButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _AddToCartButton({super.key, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      onPressed: onTap,
-      icon: Icon(
-        Icons.add_shopping_cart_rounded,
-        size: 13.sp,
-        color: Colors.white,
-      ),
-      label: Text(
-        'catalog.add_to_cart'.tr(),
-        style: AppTextTheme.captionBold.copyWith(
-          color: Colors.white,
-          fontSize: 11.sp,
-        ),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.mainAppColor,
-        elevation: 2,
-        shadowColor: AppColors.mainAppColor.withValues(alpha: 0.4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        padding: EdgeInsets.zero,
-      ),
-    );
-  }
-}
-
-class _DisabledButton extends StatelessWidget {
-  const _DisabledButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: null,
-      style: ElevatedButton.styleFrom(
-        disabledBackgroundColor: AppColors.textHint.withValues(alpha: 0.35),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        padding: EdgeInsets.zero,
-      ),
-      child: Text(
-        'غير متوفر',
-        style: AppTextTheme.captionBold.copyWith(
-          color: Colors.white,
-          fontSize: 11.sp,
         ),
       ),
     );
   }
 }
 
-class _QuantitySelector extends StatelessWidget {
+/// Compact "− n +" pill shown once the product is in the cart.
+class _QuantityPill extends StatelessWidget {
   final int quantity;
   final int maxQuantity;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
 
-  const _QuantitySelector({
+  const _QuantityPill({
     super.key,
     required this.quantity,
     required this.maxQuantity,
@@ -207,35 +228,25 @@ class _QuantitySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final canIncrement = quantity < maxQuantity;
     return Container(
+      height: 36.w,
       decoration: BoxDecoration(
-        color: AppColors.mainAppColor,
-        borderRadius: BorderRadius.circular(10.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.mainAppColor.withValues(alpha: 0.35),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: AppColors.ink,
+        borderRadius: BorderRadius.circular(13.r),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _QtyIconButton(
-            icon: Icons.remove_rounded,
-            onTap: onDecrement,
-          ),
+          _PillIcon(icon: Icons.remove_rounded, onTap: onDecrement),
           Text(
             '$quantity',
-            style: AppTextTheme.h4.copyWith(
+            style: AppTextTheme.captionBold.copyWith(
               color: Colors.white,
               fontSize: 13.sp,
             ),
           ),
-          _QtyIconButton(
+          _PillIcon(
             icon: Icons.add_rounded,
             onTap: canIncrement ? onIncrement : null,
-            disabled: !canIncrement,
           ),
         ],
       ),
@@ -243,29 +254,26 @@ class _QuantitySelector extends StatelessWidget {
   }
 }
 
-class _QtyIconButton extends StatelessWidget {
+class _PillIcon extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
-  final bool disabled;
 
-  const _QtyIconButton({
-    required this.icon,
-    required this.onTap,
-    this.disabled = false,
-  });
+  const _PillIcon({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10.r),
+      customBorder: const CircleBorder(),
       child: SizedBox(
-        width: 36.w,
-        height: 30.h,
+        width: 28.w,
+        height: 36.w,
         child: Icon(
           icon,
-          color: disabled ? Colors.white38 : Colors.white,
-          size: 18.sp,
+          size: 16.sp,
+          color: onTap == null
+              ? Colors.white.withValues(alpha: 0.3)
+              : AppColors.highlight,
         ),
       ),
     );
@@ -274,113 +282,68 @@ class _QtyIconButton extends StatelessWidget {
 
 class _ProductImage extends StatelessWidget {
   final String? imageUrl;
-  final Widget stockBadge;
-  final num profitRatePercent;
+  final Widget? stockBadge;
 
-  const _ProductImage({
-    required this.imageUrl,
-    required this.stockBadge,
-    required this.profitRatePercent,
-  });
+  const _ProductImage({required this.imageUrl, required this.stockBadge});
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(14.r),
-            topRight: Radius.circular(14.r),
-          ),
-          child: Container(
+    return Padding(
+      padding: EdgeInsets.all(8.w),
+      child: Stack(
+        children: [
+          Container(
             width: double.infinity,
-            height: 130.h,
-
+            height: 118.h,
+            padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
-              color: Colors.white,
-       
+              color: AppColors.bgTertiary,
+              borderRadius: BorderRadius.circular(20.r),
             ),
-            padding: EdgeInsets.all(8.w),
             child: imageUrl != null
                 ? CachedNetworkImage(
                     imageUrl: imageUrl!,
                     fit: BoxFit.contain,
                     placeholder: (_, _) => Center(
                       child: SizedBox(
-                        width: 22.w,
-                        height: 22.w,
+                        width: 20.w,
+                        height: 20.w,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.mainAppColor.withValues(alpha: 0.5),
                         ),
                       ),
                     ),
-                    errorWidget: (_, _, _) => _PlaceholderIcon(),
+                    errorWidget: (_, _, _) => const _PlaceholderIcon(),
                   )
-                : _PlaceholderIcon(),
+                : const _PlaceholderIcon(),
           ),
-        ),
-        Positioned(top: 6.h, right: 6.w, child: stockBadge),
-        if (profitRatePercent > 0)
-          Positioned(
-            top: 6.h,
-            left: 6.w,
-            child: _Badge(
-              label: 'ربح ${profitRatePercent.toStringAsFixed(0)}%',
-              color: Colors.white,
-              background: AppColors.accentTeal,
-            ),
-          ),
-      ],
+          if (stockBadge != null)
+            PositionedDirectional(top: 6.h, start: 6.w, child: stockBadge!),
+        ],
+      ),
     );
   }
 }
 
 class _PlaceholderIcon extends StatelessWidget {
+  const _PlaceholderIcon();
+
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Icon(
-        Icons.image_outlined,
-        size: 38.sp,
-        color: AppColors.mainAppColor.withValues(alpha: 0.35),
-      ),
-    );
-  }
-}
-
-class _PriceTag extends StatelessWidget {
-  final String price;
-  const _PriceTag({required this.price});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
-      decoration: BoxDecoration(
-        color: AppColors.mainAppColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8.r),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'نقداً',
-            style: AppTextTheme.caption.copyWith(
-              color: AppColors.textSecondary,
-              fontSize: 9.sp,
-            ),
-          ),
-          Text(
-            '$price ج.م',
-            style: AppTextTheme.h3.copyWith(
-              color: AppColors.mainAppColor,
-              fontSize: 13.sp,
-              height: 1,
-            ),
-          ),
-        ],
+      child: Container(
+        width: 56.w,
+        height: 56.w,
+        decoration: BoxDecoration(
+          color: AppColors.bgSecondary,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          Icons.shopping_bag_rounded,
+          size: 26.sp,
+          color: AppColors.highlight,
+        ),
       ),
     );
   }
@@ -399,34 +362,14 @@ class _StockBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, label) = isOut
-        ? (AppColors.error, Colors.white, 'نفذت')
+    final args = {'count': '$stock'};
+    final (fg, label) = isOut
+        ? (AppColors.error, 'catalog.sold_out'.tr())
         : isLow
-        ? (AppColors.warning, Colors.white, '$stock فقط')
-        : (AppColors.success, Colors.white, '$stock متاح');
+        ? (AppColors.warning, 'catalog.low_stock'.tr(namedArgs: args))
+        : (AppColors.success, 'catalog.in_stock'.tr(namedArgs: args));
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: bg.withValues(alpha: 0.4),
-            blurRadius: 5,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Text(
-        label,
-        style: AppTextTheme.caption.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w800,
-          fontSize: 8.sp,
-        ),
-      ),
-    );
+    return _Badge(label: label, color: fg, background: AppColors.bgSecondary);
   }
 }
 
@@ -444,143 +387,28 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(20.r),
       ),
-      child: Text(
-        label,
-        style: AppTextTheme.caption.copyWith(
-          color: color,
-          fontWeight: FontWeight.w800,
-          fontSize: 8.sp,
-        ),
-      ),
-    );
-  }
-}
-
-class _InstallmentPlans extends StatelessWidget {
-  final List<InstallmentPlanModel> plans;
-  const _InstallmentPlans({required this.plans});
-
-  String _format(num value) => value
-      .toStringAsFixed(value.truncateToDouble() == value ? 0 : 2)
-      .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
-
-  @override
-  Widget build(BuildContext context) {
-    final firstDown = plans.first.downPayment;
-    final allSameDown = plans.every((p) => p.downPayment == firstDown);
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(6.w),
-      decoration: BoxDecoration(
-        color: AppColors.mainLight.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: AppColors.mainAppColor.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (allSameDown)
-                Text(
-                  'مقدم ${_format(firstDown)}',
-                  style: AppTextTheme.caption.copyWith(
-                    color: AppColors.textSecondary,
-                    fontSize: 8.sp,
-                  ),
-                )
-              else
-                const SizedBox.shrink(),
-              Row(
-                children: [
-                  Icon(
-                    Icons.calendar_month_rounded,
-                    size: 10.sp,
-                    color: AppColors.mainAppColor,
-                  ),
-                  SizedBox(width: 2.w),
-                  Text(
-                    'تقسيط',
-                    style: AppTextTheme.captionBold.copyWith(
-                      color: AppColors.mainAppColor,
-                      fontSize: 10.sp,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+          Container(
+            width: 5.w,
+            height: 5.w,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          SizedBox(height: 4.h),
-          ...List.generate(plans.length, (i) {
-            final p = plans[i];
-            return Padding(
-              padding: EdgeInsets.only(bottom: i == plans.length - 1 ? 0 : 3.h),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              _format(p.monthlyInstallment),
-                              style: AppTextTheme.h4.copyWith(
-                                color: AppColors.mainAppColor,
-                                fontSize: 10.sp,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          SizedBox(width: 2.w),
-                          Text(
-                            '/شهر',
-                            style: AppTextTheme.caption.copyWith(
-                              color: AppColors.textSecondary,
-                              fontSize: 8.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 4.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 5.w,
-                        vertical: 1.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.mainAppColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(4.r),
-                      ),
-                      child: Text(
-                        '${p.months}ش',
-                        style: AppTextTheme.captionBold.copyWith(
-                          color: AppColors.mainAppColor,
-                          fontSize: 9.sp,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
+          SizedBox(width: 4.w),
+          Text(
+            label,
+            style: AppTextTheme.captionBold.copyWith(
+              color: color,
+              fontSize: 9.sp,
+              height: 1.2,
+            ),
+          ),
         ],
       ),
     );

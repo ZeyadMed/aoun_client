@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,12 +18,12 @@ import 'package:aoun_client/core/local_storage/local_storage.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/register/data/models/user_token.dart';
 
 import '../../../../../../../core/router/app_router.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/auth_primary_button.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/field_label.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/forgot_password_link.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/or_divider.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/password_field.dart';
-import '../../../../../../main/catalog/presentation/widget/widgets/phone_field.dart';
+
+import 'package:aoun_client/feature/auth/presentation/widgets/auth_primary_button.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/field_label.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/forgot_password_link.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/password_field.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/phone_field.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({super.key});
@@ -89,15 +90,15 @@ class _LoginFormViewState extends State<_LoginFormView> {
     return BlocListener<LoginBloc, BaseState<UserToken>>(
       listener: (context, state) {
         if (state.status == Status.loading) {
-          AppLoading.show(context, label: 'جارٍ تسجيل الدخول');
+          AppLoading.show(context, label: 'auth.signing_in'.tr());
         } else if (state.status == Status.success) {
           AppLoading.hide(context);
-          context.showTopSnackBar(message: 'تم تسجيل الدخول بنجاح');
+          context.showTopSnackBar(message: 'auth.signed_in'.tr());
           context.go(AppRouter.home);
         } else if (state.status == Status.failure) {
           AppLoading.hide(context);
           context.showTopSnackBar(
-            message: state.errorMessage ?? 'حدث خطأ، حاول مرة أخرى',
+            message: state.errorMessage ?? 'auth.generic_error'.tr(),
             type: SnackBarType.error,
           );
         }
@@ -107,15 +108,18 @@ class _LoginFormViewState extends State<_LoginFormView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const FieldLabel('رقم الجوال'),
+            const FieldLabel('auth.phone'),
             PhoneField(controller: _phone),
-            SizedBox(height: 14.h),
-            const FieldLabel('كلمة المرور'),
+            SizedBox(height: 18.h),
+            const FieldLabel('auth.password'),
             PasswordField(controller: _password),
             const ForgotPasswordLink(),
-            AuthPrimaryButton(label: 'تسجيل الدخول', onPressed: _submit),
-            SizedBox(height: 16.h),
-            // const OrDivider(),
+            SizedBox(height: 12.h),
+            AuthPrimaryButton(
+              label: 'auth.log_in'.tr(),
+              onPressed: _submit,
+              trailingIcon: Icons.arrow_forward_rounded,
+            ),
           ],
         ),
       ),

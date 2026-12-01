@@ -32,11 +32,11 @@ class RecentPaymentModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        installmentId,
-        contractId,
-        sequence,
-        isFullyPaid,
-        amount,
-        paidDate,
-      ];
+    installmentId,
+    contractId,
+    sequence,
+    isFullyPaid,
+    amount,
+    paidDate,
+  ];
 }

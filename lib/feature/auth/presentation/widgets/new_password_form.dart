@@ -1,9 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../../core/helpers/validators.dart';
-import '../../../../../../core/router/app_router.dart';
+import '../../../../core/helpers/validators.dart';
+import '../../../../core/router/app_router.dart';
 import 'auth_primary_button.dart';
 import 'field_label.dart';
 import 'password_field.dart';
@@ -40,14 +41,10 @@ class _NewPasswordFormState extends State<NewPasswordForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 16.h),
-          const FieldLabel('كلمة المرور الجديدة'),
-          PasswordField(
-            controller: _p1,
-            onChanged: (_) => setState(() {}),
-          ),
-          SizedBox(height: 14.h),
-          const FieldLabel('تأكيد كلمة المرور'),
+          const FieldLabel('auth.new_password'),
+          PasswordField(controller: _p1, onChanged: (_) => setState(() {})),
+          SizedBox(height: 18.h),
+          const FieldLabel('auth.confirm_password'),
           PasswordField(
             controller: _p2,
             validator: (v) => Validators.repeatPasswordValidator(
@@ -59,7 +56,7 @@ class _NewPasswordFormState extends State<NewPasswordForm> {
           PasswordRequirementsBox(password: _p1.text),
           SizedBox(height: 20.h),
           AuthPrimaryButton(
-            label: 'تحديث كلمة المرور',
+            label: 'auth.update_password'.tr(),
             onPressed: _submit,
           ),
         ],

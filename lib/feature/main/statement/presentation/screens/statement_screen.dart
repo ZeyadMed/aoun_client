@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:aoun_client/core/widgets/stateful/bouncing_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aoun_client/core/bloc/paginated_bloc/exports.dart';
@@ -11,6 +12,7 @@ import 'package:aoun_client/feature/main/statement/presentation/bloc/get_contrac
 import 'package:aoun_client/feature/main/statement/presentation/bloc/get_statement_cubit.dart';
 import 'package:aoun_client/feature/main/statement/presentation/widget/statement_body.dart';
 import 'package:aoun_client/feature/main/statement/presentation/widget/statement_shimmer.dart';
+import 'package:aoun_client/feature/main/contracts/presentation/widget/ui_kit.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_text_theme.dart';
@@ -53,6 +55,12 @@ class _StatementViewState extends State<_StatementView> {
     context.read<GetStatementCubit>().getStatement(firstId);
   }
 
+  Future<void> _refresh() => Future.wait([
+    context.read<GetContractProductsCubit>().getContractProducts(),
+    if (_selectedProductId != null)
+      context.read<GetStatementCubit>().getStatement(_selectedProductId!),
+  ]);
+
   void _selectProduct(int id) {
     if (_selectedProductId == id) return;
     setState(() => _selectedProductId = id);
@@ -65,7 +73,10 @@ class _StatementViewState extends State<_StatementView> {
       backgroundColor: AppColors.bgPrimary,
       body: Column(
         children: [
-          _Header(),
+          PageTopBar(
+            title: 'statement.title'.tr(),
+            subtitle: 'statement.subtitle'.tr(),
+          ),
           Expanded(
             child:
                 BlocConsumer<
@@ -84,7 +95,8 @@ class _StatementViewState extends State<_StatementView> {
                     }
                     if (productsState.status == Status.failure) {
                       return _ErrorState(
-                        message: productsState.errorMessage ?? 'حدث خطأ ما',
+                        message:
+                            productsState.errorMessage ?? 'common.error'.tr(),
                         onRetry: () => context
                             .read<GetContractProductsCubit>()
                             .getContractProducts(),
@@ -94,63 +106,67 @@ class _StatementViewState extends State<_StatementView> {
                     if (products.isEmpty) {
                       return const _EmptyState();
                     }
-                    return ListView(
-                      padding: EdgeInsets.all(12.w),
-                      children: [
-                        _ProductDropdown(
-                          products: products,
-                          selectedId: _selectedProductId,
-                          onChanged: _selectProduct,
+                    return BouncingRefresh(
+                      onRefresh: _refresh,
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
                         ),
-                        SizedBox(height: 10.h),
-                        BlocBuilder<
-                          GetStatementCubit,
-                          BaseState<StatementsModel>
-                        >(
-                          builder: (context, statementState) {
-                            if (statementState.status == Status.loading ||
-                                statementState.status == Status.initial) {
-                              return const StatementShimmer(
-                                showDropdown: false,
-                              );
-                            }
-                            if (statementState.status == Status.failure) {
-                              return _ErrorState(
-                                message:
-                                    statementState.errorMessage ?? 'حدث خطأ ما',
-                                onRetry: () => context
-                                    .read<GetStatementCubit>()
-                                    .getStatement(_selectedProductId ?? 0),
-                              );
-                            }
-                            final data = statementState.data;
-                            if (data == null || data.statements.isEmpty) {
-                              return const _NoDataState();
-                            }
-                            return Column(
-                              children: [
-                                ...List.generate(data.statements.length, (
-                                  index,
-                                ) {
-                                  final statement = data.statements[index];
-                                  return Padding(
-                                    padding: EdgeInsets.only(bottom: 16.h),
-                                    child: _ContractCardWrapper(
-                                      contractNumber: statement.contractNumber,
-                                      contractIndex: index + 1,
-                                      totalContracts: data.statements.length,
+                        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
+                        children: [
+                          _ProductSelector(
+                            products: products,
+                            selectedId: _selectedProductId,
+                            onChanged: _selectProduct,
+                          ),
+                          SizedBox(height: 16.h),
+                          BlocBuilder<
+                            GetStatementCubit,
+                            BaseState<StatementsModel>
+                          >(
+                            builder: (context, statementState) {
+                              if (statementState.status == Status.loading ||
+                                  statementState.status == Status.initial) {
+                                return const StatementShimmer(
+                                  showDropdown: false,
+                                );
+                              }
+                              if (statementState.status == Status.failure) {
+                                return _ErrorState(
+                                  message:
+                                      statementState.errorMessage ??
+                                      'common.error'.tr(),
+                                  onRetry: () => context
+                                      .read<GetStatementCubit>()
+                                      .getStatement(_selectedProductId ?? 0),
+                                );
+                              }
+                              final data = statementState.data;
+                              if (data == null || data.statements.isEmpty) {
+                                return const _NoDataState();
+                              }
+                              return Column(
+                                children: [
+                                  ...List.generate(data.statements.length, (
+                                    index,
+                                  ) {
+                                    final statement = data.statements[index];
+                                    return Padding(
+                                      padding: EdgeInsets.only(bottom: 24.h),
                                       child: StatementBody(
                                         statement: statement,
+                                        index: index + 1,
+                                        count: data.statements.length,
                                       ),
-                                    ),
-                                  );
-                                }),
-                              ],
-                            );
-                          },
-                        ),
-                        SizedBox(height: 80.h),
-                      ],
+                                    );
+                                  }),
+                                ],
+                              );
+                            },
+                          ),
+                          SizedBox(height: 120.h),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -161,179 +177,138 @@ class _StatementViewState extends State<_StatementView> {
   }
 }
 
-class _Header extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: AppColors.mainAppColor,
-      padding: EdgeInsets.fromLTRB(
-        16.w,
-        MediaQuery.of(context).padding.top + 12.h,
-        16.w,
-        14.h,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            'statement.title'.tr(),
-            style: AppTextTheme.h3.copyWith(color: Colors.white),
-          ),
-          Text(
-            'statement.subtitle'.tr(),
-            style: AppTextTheme.caption.copyWith(color: Colors.white70),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProductDropdown extends StatelessWidget {
+/// Pill card showing the selected contract; tapping opens a bottom sheet
+/// with all contracts.
+class _ProductSelector extends StatelessWidget {
   final List<ContractProductModel> products;
   final int? selectedId;
   final ValueChanged<int> onChanged;
 
-  const _ProductDropdown({
+  const _ProductSelector({
     required this.products,
     required this.selectedId,
     required this.onChanged,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final selected = products.any((p) => p.id == selectedId)
-        ? selectedId
-        : null;
-    return DropdownButtonFormField<int>(
-      initialValue: selected,
-      isExpanded: true,
-      hint: Text(
-        'statement.select_contract'.tr(),
-        style: AppTextTheme.bodySmall,
-      ),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: AppColors.bgSecondary,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: AppColors.mainAppColor),
-        ),
-      ),
-      items: products
-          .map(
-            (p) => DropdownMenuItem<int>(
-              value: p.id,
-              child: Text(p.name, style: AppTextTheme.bodySmall),
-            ),
-          )
-          .toList(),
-      onChanged: (v) {
-        if (v != null) onChanged(v);
-      },
-    );
-  }
-}
-
-class _ContractCardWrapper extends StatelessWidget {
-  final String contractNumber;
-  final int contractIndex;
-  final int totalContracts;
-  final Widget child;
-
-  const _ContractCardWrapper({
-    required this.contractNumber,
-    required this.contractIndex,
-    required this.totalContracts,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8.r,
-            offset: Offset(0, 2.h),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Contract Header
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              color: AppColors.mainAppColor,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(14.r),
-                topRight: Radius.circular(14.r),
+  Future<void> _open(BuildContext context) async {
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('statement.select_contract'.tr(), style: AppTextTheme.h4),
+              SizedBox(height: 12.h),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: products.length,
+                  separatorBuilder: (_, _) => SizedBox(height: 8.h),
+                  itemBuilder: (_, i) {
+                    final p = products[i];
+                    final active = p.id == selectedId;
+                    return Material(
+                      color: active ? AppColors.mainLight : AppColors.bgPrimary,
+                      borderRadius: BorderRadius.circular(16.r),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16.r),
+                        onTap: () => Navigator.of(ctx).pop(p.id),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 14.h,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.inventory_2_outlined,
+                                size: 20.sp,
+                                color: active
+                                    ? AppColors.mainAppColor
+                                    : AppColors.textSecondary,
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Text(p.name, style: AppTextTheme.body2),
+                              ),
+                              if (active)
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 20.sp,
+                                  color: AppColors.mainAppColor,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null) onChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = products.where((p) => p.id == selectedId).firstOrNull;
+    return Material(
+      color: AppColors.bgSecondary,
+      shape: StadiumBorder(side: BorderSide(color: AppColors.border)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () => _open(context),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 16.w, 8.h),
+          child: Row(
+            children: [
+              Container(
+                width: 36.w,
+                height: 36.w,
+                decoration: BoxDecoration(
+                  color: AppColors.mainLight,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.inventory_2_rounded,
+                  size: 18.sp,
+                  color: AppColors.mainAppColor,
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      contractNumber,
-                      style: AppTextTheme.labelLarge.copyWith(
-                        color: Colors.white,
+                      'statement.select_contract'.tr(),
+                      style: AppTextTheme.text9.copyWith(fontSize: 10.sp),
+                    ),
+                    Text(
+                      selected?.name ?? '—',
+                      style: AppTextTheme.body2.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Text(
-                    '$contractIndex/$totalContracts',
-                    style: AppTextTheme.bodySmall.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Contract Body
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(
-              color: AppColors.bgSecondary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(14.r),
-                bottomRight: Radius.circular(14.r),
               ),
-            ),
-            child: child,
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: AppColors.textSecondary,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -345,38 +320,10 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 80.w,
-              height: 80.h,
-              decoration: const BoxDecoration(
-                color: AppColors.mainLight,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.receipt_long_outlined,
-                color: AppColors.mainAppColor,
-                size: 40.sp,
-              ),
-            ),
-            SizedBox(height: 14.h),
-            Text(
-              'statement.no_contracts_title'.tr(),
-              style: AppTextTheme.h4.copyWith(color: AppColors.textPrimary),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              'statement.no_contracts_sub'.tr(),
-              style: AppTextTheme.caption.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
+      child: SoftEmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: 'statement.no_contracts_title'.tr(),
+        subtitle: 'statement.no_contracts_sub'.tr(),
       ),
     );
   }
@@ -387,38 +334,10 @@ class _NoDataState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 32.h, horizontal: 16.w),
-      decoration: BoxDecoration(
-        color: AppColors.bgSecondary,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64.w,
-            height: 64.h,
-            decoration: const BoxDecoration(
-              color: AppColors.mainLight,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.inbox_outlined,
-              color: AppColors.mainAppColor,
-              size: 32.sp,
-            ),
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            'statement.no_data'.tr(),
-            style: AppTextTheme.labelLarge.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+    return SurfaceCard(
+      child: SoftEmptyState(
+        icon: Icons.inbox_outlined,
+        title: 'statement.no_data'.tr(),
       ),
     );
   }
@@ -432,26 +351,16 @@ class _ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, color: AppColors.error, size: 44.sp),
-            SizedBox(height: 12.h),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AppTextTheme.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            SizedBox(height: 12.h),
-            ElevatedButton(
-              onPressed: onRetry,
-              child: Text('statement.retry'.tr()),
-            ),
-          ],
+      child: SoftEmptyState(
+        icon: Icons.error_outline_rounded,
+        color: AppColors.error,
+        title: message,
+        action: SizedBox(
+          width: 180.w,
+          child: ElevatedButton(
+            onPressed: onRetry,
+            child: Text('statement.retry'.tr()),
+          ),
         ),
       ),
     );

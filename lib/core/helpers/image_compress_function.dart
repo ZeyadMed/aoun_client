@@ -25,7 +25,7 @@ class ImageCompressHelper {
         rotate: rotate,
       );
 
-      // If compression returned null, fall back to the original file   
+      // If compression returned null, fall back to the original file
       if (result == null) return file;
 
       // The plugin may return different file-like types (File, XFile). Normalize to File.

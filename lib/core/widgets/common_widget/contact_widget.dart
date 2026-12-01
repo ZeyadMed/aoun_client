@@ -1,14 +1,19 @@
 import '../../theme/app_colors.dart';
 import '../../theme/text_styles.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 
 class ContactWidget extends StatelessWidget {
-  const ContactWidget(
-      {super.key, this.onTap, required this.svgImage, required this.title});
+  const ContactWidget({
+    super.key,
+    this.onTap,
+    required this.svgImage,
+    required this.title,
+  });
 
   final void Function()? onTap;
   final String svgImage;
@@ -24,7 +29,7 @@ class ContactWidget extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Color(0xffe8ecf5),
+            color: AppColors.bgTertiary,
             borderRadius: BorderRadius.circular(20.r),
           ),
           child: Row(
@@ -32,15 +37,12 @@ class ContactWidget extends StatelessWidget {
               SvgPicture.asset(
                 svgImage,
                 // ignore: deprecated_member_use
-                color: AppColors.primaryColor,  
+                color: AppColors.primaryColor,
                 height: 26.h,
                 width: 26.w,
               ),
               Gap(15.w),
-              LocalizedLabel(
-                text: title,
-                style: TextStyles.darkBold14,
-              ),
+              LocalizedLabel(text: title, style: TextStyles.darkBold14),
             ],
           ),
         ),

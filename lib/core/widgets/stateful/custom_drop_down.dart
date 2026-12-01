@@ -1,6 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+
 import '../../theme/text_styles.dart';
+
 import 'package:flutter/material.dart';
+
 import 'dart:ui' as ui;
 
 class CustomDropdown<T> extends StatelessWidget {
@@ -23,7 +26,7 @@ class CustomDropdown<T> extends StatelessWidget {
     final Color hintColor = isDarkMode ? Colors.white38 : Colors.grey;
     final Color textColor = isDarkMode ? Colors.white : Colors.black87;
     final Color iconColor = isDarkMode ? Colors.white70 : Colors.grey;
-    final Color fillColor = isDarkMode   ? const Color(0xFF1F1F1F)   : Colors.white;
+    final Color fillColor = isDarkMode ? const Color(0xFF1F1F1F) : Colors.white;
     final Color borderColor = isDarkMode
         ? Colors.white24
         : Colors.grey.shade300;

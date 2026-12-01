@@ -51,15 +51,15 @@ class GetProductModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'imageUrl': imageUrl,
-        'cashPrice': cashPrice,
-        'profitRatePercent': profitRatePercent,
-        'installmentPlans': installmentPlans.map((e) => e.toJson()).toList(),
-        'availableQuantity': availableQuantity,
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'imageUrl': imageUrl,
+    'cashPrice': cashPrice,
+    'profitRatePercent': profitRatePercent,
+    'installmentPlans': installmentPlans.map((e) => e.toJson()).toList(),
+    'availableQuantity': availableQuantity,
+  };
 
   static List<GetProductModel> listFromResponse(dynamic response) {
     final raw = response is Map<String, dynamic>
@@ -74,15 +74,15 @@ class GetProductModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        description,
-        imageUrl,
-        cashPrice,
-        profitRatePercent,
-        installmentPlans,
-        availableQuantity,
-      ];
+    id,
+    name,
+    description,
+    imageUrl,
+    cashPrice,
+    profitRatePercent,
+    installmentPlans,
+    availableQuantity,
+  ];
 }
 
 @HiveType(typeId: 4)
@@ -117,19 +117,19 @@ class InstallmentPlanModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-        'months': months,
-        'totalPrice': totalPrice,
-        'downPayment': downPayment,
-        'downPaymentPercent': downPaymentPercent,
-        'monthlyInstallment': monthlyInstallment,
-      };
+    'months': months,
+    'totalPrice': totalPrice,
+    'downPayment': downPayment,
+    'downPaymentPercent': downPaymentPercent,
+    'monthlyInstallment': monthlyInstallment,
+  };
 
   @override
   List<Object?> get props => [
-        months,
-        totalPrice,
-        downPayment,
-        downPaymentPercent,
-        monthlyInstallment,
-      ];
+    months,
+    totalPrice,
+    downPayment,
+    downPaymentPercent,
+    monthlyInstallment,
+  ];
 }

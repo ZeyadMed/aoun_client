@@ -1,13 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
+
 import '../../theme/app_colors.dart';
 import '../../theme/text_styles.dart';
+
 import 'package:flutter/material.dart';
 
 class CustomSuccessOverlay {
   static void show({
     required BuildContext context,
     required String text,
-     Color? backgroundColor,
+    Color? backgroundColor,
   }) {
     OverlayEntry overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
@@ -17,9 +19,9 @@ class CustomSuccessOverlay {
         child: Material(
           color: Colors.transparent,
           child: Container(
-            padding:  EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: backgroundColor??AppColors.greenColor,
+              color: backgroundColor ?? AppColors.greenColor,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -29,7 +31,9 @@ class CustomSuccessOverlay {
                 Expanded(
                   child: Text(
                     text.tr(),
-                    style: TextStyles.darkRegular16.copyWith(color: Colors.white),
+                    style: TextStyles.darkRegular16.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],

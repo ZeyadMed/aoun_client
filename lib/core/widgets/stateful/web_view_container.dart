@@ -22,35 +22,37 @@ class _WebViewContainerState extends State<WebViewContainer> {
 
     controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(NavigationDelegate(
-        onNavigationRequest: (NavigationRequest request) async {
-          logger("New Request is ${request.url}");
-          if (request.url.contains('https://nnursing.net/nursing-app/api/')) {
-            _handleCallback(Uri.parse(request.url));
-            return NavigationDecision.navigate; // Prevent further navigation
-          }
-          return NavigationDecision.navigate;
-        },
-        onPageStarted: (url) {
-          setState(() {
-            isLoading = true;
-            isErorr = false;
-          });
-        },
-        onPageFinished: (url) {
-          setState(() {
-            isLoading = false;
-            isErorr = false;
-          });
-        },
-        onWebResourceError: (error) {
-          setState(() {
-            isLoading = false;
-            isErorr = true;
-          });
-          debugPrint("Failed to load the page: ${error.description}");
-        },
-      ))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (NavigationRequest request) async {
+            logger("New Request is ${request.url}");
+            if (request.url.contains('https://nnursing.net/nursing-app/api/')) {
+              _handleCallback(Uri.parse(request.url));
+              return NavigationDecision.navigate; // Prevent further navigation
+            }
+            return NavigationDecision.navigate;
+          },
+          onPageStarted: (url) {
+            setState(() {
+              isLoading = true;
+              isErorr = false;
+            });
+          },
+          onPageFinished: (url) {
+            setState(() {
+              isLoading = false;
+              isErorr = false;
+            });
+          },
+          onWebResourceError: (error) {
+            setState(() {
+              isLoading = false;
+              isErorr = true;
+            });
+            debugPrint("Failed to load the page: ${error.description}");
+          },
+        ),
+      )
       ..loadRequest(Uri.parse(widget.url));
   }
 
@@ -84,13 +86,13 @@ class _WebViewContainerState extends State<WebViewContainer> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        FlexibleImage(
-                          source: Assets.assetsSvgNoInternet,
-                        ),
+                        FlexibleImage(source: Assets.assetsSvgNoInternet),
                         Text(
                           'no_internet_connection',
                           style: TextStyle(
-                              color: Colors.black, fontWeight: FontWeight.bold),
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -99,11 +101,12 @@ class _WebViewContainerState extends State<WebViewContainer> {
               ),
             if (isLoading)
               Scaffold(
-                  body: Center(
-                child: CircularProgressIndicator(
-                  color: context.colorScheme.secondary,
+                body: Center(
+                  child: CircularProgressIndicator(
+                    color: context.colorScheme.secondary,
+                  ),
                 ),
-              )),
+              ),
           ],
         ),
       ),

@@ -1,6 +1,5 @@
 part of 'widgets.dart';
 
-
 class CartShimmer extends StatelessWidget {
   final int itemCount;
   const CartShimmer({super.key, this.itemCount = 4});
@@ -16,7 +15,6 @@ class CartShimmer extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.bgSecondary,
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [

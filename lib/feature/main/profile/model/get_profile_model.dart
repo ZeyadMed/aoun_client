@@ -59,17 +59,17 @@ class GetProfileModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        fullName,
-        phoneNumber,
-        address,
-        rating,
-        ratingText,
-        activeContractsCount,
-        totalDebt,
-        commitmentPercent,
-        durationText,
-        durationYears,
-        durationMonths,
-        joinDate,
-      ];
+    fullName,
+    phoneNumber,
+    address,
+    rating,
+    ratingText,
+    activeContractsCount,
+    totalDebt,
+    commitmentPercent,
+    durationText,
+    durationYears,
+    durationMonths,
+    joinDate,
+  ];
 }

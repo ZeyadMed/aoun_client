@@ -8,12 +8,13 @@ class ConnectivityService {
 
   final _controller = StreamController<bool>.broadcast();
 
-  Stream<bool> get onConnectivityChanged async*{
+  Stream<bool> get onConnectivityChanged async* {
     yield* _controller.stream;
   }
 
   void _init() {
-    Connectivity().onConnectivityChanged.listen((result) async {       // :contentReference[oaicite:2]{index=2}
+    Connectivity().onConnectivityChanged.listen((result) async {
+      // :contentReference[oaicite:2]{index=2}
       final hasInternet = await InternetConnection().hasInternetAccess;
       _controller.add(hasInternet);
     });

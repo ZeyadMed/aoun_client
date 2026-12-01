@@ -1,5 +1,6 @@
 part of 'params.dart';
-class NoParams extends Equatable{
+
+class NoParams extends Equatable {
   const NoParams();
 
   @override

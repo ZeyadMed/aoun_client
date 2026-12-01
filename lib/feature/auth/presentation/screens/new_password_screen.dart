@@ -1,32 +1,22 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../main/catalog/presentation/widget/widgets/auth_header.dart';
-import '../../../main/catalog/presentation/widget/widgets/new_password_form.dart';
+import '../../../../core/router/app_router.dart';
+import '../widgets/auth_scaffold.dart';
+import '../widgets/new_password_form.dart';
 
 class NewPasswordScreen extends StatelessWidget {
   const NewPasswordScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          AuthHeader(
-            title: 'auth.new_password'.tr(),
-            subtitle: 'اختر كلمة مرور قوية',
-            gradient: false,
-            decorative: false,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(22.w),
-              child: const NewPasswordForm(),
-            ),
-          ),
-        ],
-      ),
+    return AuthScaffold(
+      onBack: () => context.go(AppRouter.login),
+      icon: Icons.password_rounded,
+      title: 'auth.new_password'.tr(),
+      subtitle: 'auth.new_password_sub'.tr(),
+      child: const NewPasswordForm(),
     );
   }
 }

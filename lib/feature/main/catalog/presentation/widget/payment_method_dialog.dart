@@ -63,13 +63,13 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                widget.title ?? 'طريقة الدفع',
+                widget.title ?? 'payments.payment_method'.tr(),
                 style: AppTextTheme.h4.copyWith(fontSize: 16.sp),
               ),
               SizedBox(height: 16.h),
               // Quantity selector
               Text(
-                'الكمية',
+                'contracts.quantity'.tr(),
                 style: AppTextTheme.labelSmall.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -143,7 +143,7 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
                       ),
                       SizedBox(width: 8.w),
                       Text(
-                        'دفع كاش',
+                        'dialogs.pay_cash'.tr(),
                         style: AppTextTheme.labelSmall.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -193,7 +193,7 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
                       ),
                       SizedBox(width: 8.w),
                       Text(
-                        'تقسيط',
+                        'dialogs.installments'.tr(),
                         style: AppTextTheme.labelSmall.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -205,7 +205,7 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
               if (_selectedMethod == OrderPaymentMethod.installment) ...[
                 SizedBox(height: 16.h),
                 Text(
-                  'عدد الأقساط',
+                  'contracts.installments_count'.tr(),
                   style: AppTextTheme.labelSmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -215,13 +215,17 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     _InstallmentOption(
-                      label: '12 شهر',
+                      label: 'cart.installment_months'.tr(
+                        namedArgs: {'months': '12'},
+                      ),
                       isSelected: _selectedMonths == 12,
                       onTap: () => setState(() => _selectedMonths = 12),
                     ),
                     SizedBox(width: 8.w),
                     _InstallmentOption(
-                      label: '6 أشهر',
+                      label: 'cart.installment_months'.tr(
+                        namedArgs: {'months': '6'},
+                      ),
                       isSelected: _selectedMonths == 6,
                       onTap: () => setState(() => _selectedMonths = 6),
                     ),
@@ -241,7 +245,7 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
                         backgroundColor: AppColors.bgTertiary,
                       ),
                       child: Text(
-                        'إلغاء',
+                        'common.cancel'.tr(),
                         style: AppTextTheme.labelSmall.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -264,7 +268,7 @@ class _PaymentMethodDialogState extends State<PaymentMethodDialog> {
                         backgroundColor: AppColors.mainAppColor,
                       ),
                       child: Text(
-                        'تأكيد',
+                        'common.confirm'.tr(),
                         style: AppTextTheme.labelSmall.copyWith(
                           color: Colors.white,
                         ),

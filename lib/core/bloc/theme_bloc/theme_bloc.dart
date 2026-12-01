@@ -11,8 +11,8 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
   final IThemeCache _themeCache;
 
   ThemeBloc({required IThemeCache themeCache})
-      : _themeCache = themeCache,
-        super(const ThemeState()) {
+    : _themeCache = themeCache,
+      super(const ThemeState()) {
     on<ThemeLoaded>(_onThemeLoaded);
     on<ThemeChanged>(_onThemeChanged);
   }

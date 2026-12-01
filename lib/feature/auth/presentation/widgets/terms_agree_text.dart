@@ -1,7 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/theme/app_text_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_theme.dart';
 import 'terms_privacy_dialog.dart';
 
 class TermsAgreeText extends StatelessWidget {
@@ -13,17 +14,17 @@ class TermsAgreeText extends StatelessWidget {
       color: AppColors.mainAppColor,
     );
     return Wrap(
-      alignment: WrapAlignment.center,
+      alignment: WrapAlignment.start,
       children: [
-        Text('أوافق على ', style: AppTextTheme.caption),
+        Text('auth.i_agree'.tr(), style: AppTextTheme.caption),
         GestureDetector(
           onTap: () => TermsPrivacyDialog.show(context),
-          child: Text('شروط الاستخدام', style: linkStyle),
+          child: Text('auth.terms'.tr(), style: linkStyle),
         ),
-        Text(' و', style: AppTextTheme.caption),
+        Text('auth.and'.tr(), style: AppTextTheme.caption),
         GestureDetector(
           onTap: () => TermsPrivacyDialog.show(context),
-          child: Text('سياسة الخصوصية', style: linkStyle),
+          child: Text('auth.privacy'.tr(), style: linkStyle),
         ),
       ],
     );

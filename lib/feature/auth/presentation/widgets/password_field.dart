@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/helpers/validators.dart';
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/widgets/widgets.dart';
+import '../../../../core/helpers/validators.dart';
+import '../../../../core/widgets/widgets.dart';
 
 class PasswordField extends StatefulWidget {
   final TextEditingController controller;
@@ -29,13 +28,12 @@ class _PasswordFieldState extends State<PasswordField> {
   Widget build(BuildContext context) {
     return CustomTextFormField(
       controller: widget.controller,
-      hintText: widget.hintText ?? '8 أحرف على الأقل',
+      hintText: widget.hintText ?? 'auth.password_hint',
       prefixIcon: Icons.lock_outline,
       suffixIcon: _obscure ? Icons.visibility_off : Icons.visibility,
       onSuffixIconPressed: () => setState(() => _obscure = !_obscure),
       obscureText: _obscure,
       maxLines: 1,
-      borderColor: AppColors.border,
       onChanged: widget.onChanged,
       validator: widget.validator ?? Validators.passwordValidator,
     );

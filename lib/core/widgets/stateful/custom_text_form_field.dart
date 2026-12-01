@@ -73,7 +73,7 @@ class CustomTextFormField extends StatelessWidget {
     return SizedBox(
       width: screenWidth - 50,
       child: TextFormField(
-        style: AppTextTheme.caption,
+        style: AppTextTheme.body2,
         autocorrect: true,
         controller: controller,
         onTap: onTap,
@@ -90,59 +90,27 @@ class CustomTextFormField extends StatelessWidget {
         onFieldSubmitted: onFieldSubmitted,
         decoration: InputDecoration(
           hintText: hintText?.tr(),
-
-          // hintStyle: AppTextTheme.caption,
-          errorStyle: AppTextTheme.text9.copyWith(color: Colors.red),
-          labelStyle: AppTextTheme.caption,
-
           prefixIcon: prefixIcon != null
               ? IconButton(
                   onPressed: onPrefixIconPressed,
-                  icon: Icon(prefixIcon, color: borderColor),
+                  icon: Icon(prefixIcon, size: 20),
                 )
               : null,
           suffixIcon: suffixIcon != null
               ? IconButton(
                   onPressed: onSuffixIconPressed,
-                  icon: Icon(suffixIcon, color: borderColor),
+                  icon: Icon(suffixIcon, size: 20),
                 )
               : null,
-          filled: true,
-          fillColor: backgroundColor ??
-              (context.isDarkMode
-                  ? HexColor.darkBackgroundColor
-                  : HexColor.white),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(borderRadius),
-            borderSide: BorderSide(
-                color: borderColor ??
-                    (context.isDarkMode
-                        ? HexColor.white
-                        : HexColor.primaryColor),
-                width: 0.5),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(borderRadius),
-            borderSide: BorderSide(
-                color: borderColor ??
-                    (context.isDarkMode
-                        ? HexColor.white
-                        : HexColor.primaryColor),
-                width: 0.5),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(borderRadius),
-            borderSide: BorderSide(
-                color: borderColor ??
-                    (context.isDarkMode
-                        ? HexColor.white
-                        : HexColor.primaryColor),
-                width: 0.5),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16.0,
-            vertical: 16.0,
-          ),
+          // Defaults come from the app InputDecorationTheme; only override
+          // when a caller asks for a specific color.
+          fillColor: backgroundColor,
+          enabledBorder: borderColor == null
+              ? null
+              : OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: borderColor!),
+                ),
         ),
       ),
     );
@@ -187,7 +155,8 @@ class _PasswordTextFormFieldState extends State<PasswordTextFormField> {
         setState(() => _obscureText = !_obscureText);
       },
       borderRadius: widget.borderRadius,
-      borderColor: widget.borderColor ??
+      borderColor:
+          widget.borderColor ??
           (context.isDarkMode ? HexColor.white : HexColor.primaryColor),
       keyboardType: TextInputType.visiblePassword,
       maxLines: 1,

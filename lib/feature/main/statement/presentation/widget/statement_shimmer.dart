@@ -33,8 +33,7 @@ class StatementShimmer extends StatelessWidget {
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
               color: AppColors.bgSecondary,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(20.r),
             ),
             child: Column(
               children: [
@@ -63,8 +62,7 @@ class StatementShimmer extends StatelessWidget {
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
               color: AppColors.bgSecondary,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(20.r),
             ),
             child: Column(
               children: List.generate(5, (i) {

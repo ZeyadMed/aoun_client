@@ -31,20 +31,10 @@ class UserModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'email': email,
-      'phone': phone,
-    };
+    return {'id': id, 'name': name, 'email': email, 'phone': phone};
   }
 
-  UserModel copyWith({
-    String? id,
-    String? name,
-    String? email,
-    String? phone,
-  }) {
+  UserModel copyWith({String? id, String? name, String? email, String? phone}) {
     return UserModel(
       id: id ?? this.id,
       name: name ?? this.name,

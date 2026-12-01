@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
 
-import '../../../../../../core/theme/app_colors.dart';
-import '../../../../../../core/theme/app_text_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_theme.dart';
 
 class OtpPinField extends StatelessWidget {
   final int length;
@@ -26,14 +26,14 @@ class OtpPinField extends StatelessWidget {
       height: 56.h,
       textStyle: AppTextTheme.h2.copyWith(color: AppColors.mainAppColor),
       decoration: BoxDecoration(
-        color: AppColors.bgSecondary,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.border, width: 1.5),
+        color: AppColors.bgTertiary,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: Colors.transparent, width: 1.5),
       ),
     );
     final focused = defaultTheme.copyDecorationWith(
-      border: Border.all(color: AppColors.mainAppColor, width: 2),
-      color: AppColors.mainLight,
+      border: Border.all(color: AppColors.mainAppColor, width: 1.5),
+      color: AppColors.bgSecondary,
     );
     return Directionality(
       textDirection: TextDirection.ltr,

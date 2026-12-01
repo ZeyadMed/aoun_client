@@ -17,11 +17,7 @@ class SocialMediaWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Image.asset(
-        image,
-        width: width ?? 35,
-        height: height ?? 35,
-      ),
+      child: Image.asset(image, width: width ?? 35, height: height ?? 35),
     );
   }
 }

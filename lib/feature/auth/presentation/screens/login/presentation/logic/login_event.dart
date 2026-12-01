@@ -19,11 +19,11 @@ class LoginEvent extends Equatable {
 
   @override
   List<Object?> get props => [
-        phoneNumber,
-        password,
-        rememberMe,
-        deviceId,
-        deviceInfo,
-        deviceToken,
-      ];
+    phoneNumber,
+    password,
+    rememberMe,
+    deviceId,
+    deviceInfo,
+    deviceToken,
+  ];
 }

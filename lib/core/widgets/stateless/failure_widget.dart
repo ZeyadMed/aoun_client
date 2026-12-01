@@ -2,6 +2,7 @@ import '../../extensions/extensions.dart';
 import '../../style/assets.dart';
 import '../../theme/theme.dart';
 import '../widgets.dart';
+
 import 'package:flutter/material.dart';
 
 class FailureWidget<T> extends StatelessWidget {
@@ -23,11 +24,7 @@ class FailureWidget<T> extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  Assets.assetsSvgFailure,
-                  width: 75,
-                  height: 75,
-                ),
+                Image.asset(Assets.assetsSvgFailure, width: 75, height: 75),
                 const SizedBox(height: 16),
                 LocalizedLabel(
                   text: errorMessage,
@@ -54,10 +51,7 @@ class FailureWidget<T> extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const SizedBox(height: 16),
-                    Label(
-                      text: errorMessage,
-                      textAlign: TextAlign.center,
-                    ),
+                    Label(text: errorMessage, textAlign: TextAlign.center),
                     if (onRetry != null) ...[
                       const SizedBox(height: 12),
                       ElevatedButton(
@@ -84,9 +78,7 @@ class FailureWidget<T> extends StatelessWidget {
                   onRefresh: onRefresh!,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    child: Container(
-                      height: context.screenHeight,
-                    ),
+                    child: Container(height: context.screenHeight),
                   ),
                 ),
               ),
