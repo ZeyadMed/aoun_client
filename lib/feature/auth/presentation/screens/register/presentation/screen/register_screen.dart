@@ -17,9 +17,10 @@ import 'package:aoun_client/core/router/app_router.dart';
 import 'package:aoun_client/core/service_locator/service_locator.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
-import 'package:aoun_client/feature/auth/presentation/screens/register/data/models/user_token.dart';
+import 'package:aoun_client/feature/auth/presentation/screens/register/data/models/register_response.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/register/presentation/logic/register_bloc.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/register/presentation/logic/register_event.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/account_activation_dialog.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/address_field.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/agree_terms_checkbox.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/auth_primary_button.dart';
@@ -166,6 +167,18 @@ class _RegisterViewState extends State<_RegisterView> {
     );
   }
 
+  Future<void> _onRegistered(RegisterResponse response) async {
+    // The account is created inactive and no session is stored, so the user
+    // stays out of the app until the admin activates the account.
+    if (response.requiresActivation || !response.isActive) {
+      await AccountActivationDialog.show(context, message: response.message);
+    } else {
+      context.showTopSnackBar(message: response.message);
+    }
+    if (!mounted) return;
+    context.go(AppRouter.login);
+  }
+
   @override
   Widget build(BuildContext context) {
     final info = _steps[_step];
@@ -175,13 +188,13 @@ class _RegisterViewState extends State<_RegisterView> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: BlocListener<RegisterBloc, BaseState<UserToken>>(
+      child: BlocListener<RegisterBloc, BaseState<RegisterResponse>>(
         listener: (context, state) {
           if (state.status == Status.loading) {
             AppLoading.show(context, label: 'auth.creating_account'.tr());
           } else if (state.status == Status.success) {
             AppLoading.hide(context);
-            context.go(AppRouter.successRegister);
+            if (state.data != null) _onRegistered(state.data!);
           } else if (state.status == Status.failure) {
             AppLoading.hide(context);
             context.showTopSnackBar(

@@ -46,7 +46,7 @@ class AccountActivationDialog extends StatelessWidget {
             Container(
               width: 64.w,
               height: 64.w,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.secondaryLight,
                 shape: BoxShape.circle,
               ),

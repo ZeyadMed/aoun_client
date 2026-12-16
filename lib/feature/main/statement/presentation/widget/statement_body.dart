@@ -90,14 +90,6 @@ class StatementBody extends StatelessWidget {
           ),
         ],
         if (c.nextInstallment != null) ...[
-        if (c.payments.isNotEmpty) ...[
-          SizedBox(height: 10.h),
-          _PaymentsLog(
-            payments: c.payments,
-            formatNumber: _formatNumber,
-            formatDate: _formatDate,
-          ),
-        ],
           SizedBox(height: 12.h),
           SurfaceCard(
             padding: EdgeInsets.all(14.w),
@@ -146,6 +138,10 @@ class StatementBody extends StatelessWidget {
         ],
         SizedBox(height: 20.h),
         _Schedule(statement: c),
+        if (c.payments.isNotEmpty) ...[
+          SizedBox(height: 12.h),
+          _PaymentsLog(payments: c.payments),
+        ],
       ],
     );
   }
@@ -200,20 +196,10 @@ class _Schedule extends StatelessWidget {
         ),
         SizedBox(height: 10.h),
         for (var i = 0; i < rows.length; i++)
-          InstallmentTimelineTile(
-            visual: InstallmentVisual.of(rows[i].statusEnum.name),
-            title: 'contracts.installment_n'.tr(
-              namedArgs: {'n': '${rows[i].sequence}'},
-            ),
-            date: rows[i].paidDate != null
-                ? '${formatDay(rows[i].dueDate)} · ${'statement.paid_on'.tr()} ${formatDay(rows[i].paidDate, withYear: false)}'
-                : formatDay(rows[i].dueDate),
-            amount: formatMoney(rows[i].amount),
+          _InstallmentTile(
+            row: rows[i],
             isFirst: i == 0,
             isLast: i == rows.length - 1,
-            footer: rows[i].statusEnum == StatementInstallmentStatus.paid
-                ? null
-                : _RowBreakdown(row: rows[i]),
           ),
         SizedBox(height: 12.h),
         SurfaceCard(
@@ -246,10 +232,17 @@ class _Schedule extends StatelessWidget {
   }
 }
 
-/// Paid / remaining split for an installment that is not fully paid.
-class _RowBreakdown extends StatefulWidget {
+/// Timeline row that expands on tap to show the vouchers that paid it.
+class _InstallmentTile extends StatefulWidget {
   final StatementInstallment row;
-  const _RowBreakdown({required this.row});
+  final bool isFirst;
+  final bool isLast;
+
+  const _InstallmentTile({
+    required this.row,
+    required this.isFirst,
+    required this.isLast,
+  });
 
   @override
   State<_InstallmentTile> createState() => _InstallmentTileState();
@@ -261,131 +254,32 @@ class _InstallmentTileState extends State<_InstallmentTile> {
   @override
   Widget build(BuildContext context) {
     final row = widget.row;
-    final formatNumber = widget.formatNumber;
-    final shortDate = widget.shortDate;
-    final pct = widget.row.amount == 0
-        ? 0.0
-        : (row.paidAmount / row.amount).toDouble();
-    final remainColor = row.statusEnum == StatementInstallmentStatus.late
-        ? AppColors.error
-        : AppColors.warning;
+    final isPaid = row.statusEnum == StatementInstallmentStatus.paid;
     // قسط مش مدفوع ومفيش سندات عليه → مفيش قسم "تم السداد من".
-    final canExpand =
-        row.parts.isNotEmpty ||
-        row.statusEnum == StatementInstallmentStatus.paid;
+    final canExpand = row.parts.isNotEmpty || isPaid;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: canExpand ? () => setState(() => _expanded = !_expanded) : null,
-      child: Container(
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: AppColors.bgPrimary,
-          borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: AppColors.border),
+      child: InstallmentTimelineTile(
+        visual: InstallmentVisual.of(row.statusEnum.name),
+        title: 'contracts.installment_n'.tr(
+          namedArgs: {'n': '${row.sequence}'},
         ),
-        child: Column(
+        date: row.paidDate != null
+            ? '${formatDay(row.dueDate)} · ${'statement.paid_on'.tr()} ${formatDay(row.paidDate, withYear: false)}'
+            : formatDay(row.dueDate),
+        amount: formatMoney(row.amount),
+        isFirst: widget.isFirst,
+        isLast: widget.isLast,
+        footer: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 32.w,
-                  height: 32.h,
-                  decoration: BoxDecoration(
-                    color: st.$2,
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${row.sequence}',
-                      style: AppTextTheme.labelMedium.copyWith(
-                        color: st.$1,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        shortDate(row.dueDate),
-                        style: AppTextTheme.labelMedium,
-                      ),
-                      if (row.paidDate != null)
-                        Padding(
-                          padding: EdgeInsets.only(top: 2.h),
-                          child: Text(
-                            '${'statement.paid_status'.tr()}: ${shortDate(row.paidDate)}',
-                            style: AppTextTheme.caption.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: st.$2,
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Text(
-                    st.$3,
-                    style: AppTextTheme.captionBold.copyWith(color: st.$1),
-                  ),
-                ),
-                if (canExpand) ...[
-                  SizedBox(width: 4.w),
-                  Icon(
-                    _expanded ? Icons.expand_less : Icons.expand_more,
-                    color: AppColors.textSecondary,
-                    size: 20.sp,
-                  ),
-                ],
-              ],
-            ),
-            SizedBox(height: 10.h),
-            Row(
-              children: [
-                Expanded(
-                  child: _MiniStat(
-                    label: 'statement.col_due'.tr(),
-                    value: '${formatNumber(row.amount)} ج.م',
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                Container(width: 1, height: 28.h, color: AppColors.border),
-                Expanded(
-                  child: _MiniStat(
-                    label: 'statement.col_paid'.tr(),
-                    value: '${formatNumber(row.paidAmount)} ج.م',
-                    color: AppColors.success,
-                  ),
-                ),
-                Container(width: 1, height: 28.h, color: AppColors.border),
-                Expanded(
-                  child: _MiniStat(
-                    label: 'statement.col_remain'.tr(),
-                    value: '${formatNumber(row.remaining)} ج.م',
-                    color: remainColor,
-                  ),
-                ),
-              ],
-            ),
-            if (canExpand && _expanded)
-              _PaidFromSection(
-                parts: row.parts,
-                formatNumber: formatNumber,
-                shortDate: shortDate,
-              ),
+            if (!isPaid) _RowBreakdown(row: row),
+            if (canExpand) ...[
+              if (!isPaid) SizedBox(height: 8.h),
+              _PaidFromSection(parts: row.parts, expanded: _expanded),
+            ],
           ],
         ),
       ),
@@ -393,16 +287,12 @@ class _InstallmentTileState extends State<_InstallmentTile> {
   }
 }
 
+/// "Paid from" header, with the vouchers listed under it when [expanded].
 class _PaidFromSection extends StatelessWidget {
   final List<StatementInstallmentPart> parts;
-  final String Function(num) formatNumber;
-  final String Function(DateTime?) shortDate;
+  final bool expanded;
 
-  const _PaidFromSection({
-    required this.parts,
-    required this.formatNumber,
-    required this.shortDate,
-  });
+  const _PaidFromSection({required this.parts, required this.expanded});
 
   @override
   Widget build(BuildContext context) {
@@ -413,58 +303,71 @@ class _PaidFromSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: 10.h),
         Divider(height: 1.h, color: AppColors.border),
         SizedBox(height: 8.h),
-        Text(
-          'statement.paid_from'.tr(),
-          style: AppTextTheme.labelSmall.copyWith(fontWeight: FontWeight.w700),
-        ),
-        SizedBox(height: 6.h),
-        if (parts.isEmpty)
-          Text('statement.no_parts'.tr(), style: secondary)
-        else
-          ...parts.map(
-            (p) => Padding(
-              padding: EdgeInsets.only(bottom: 6.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.receipt_outlined,
-                        color: AppColors.textSecondary,
-                        size: 14.sp,
-                      ),
-                      SizedBox(width: 6.w),
-                      Expanded(
-                        child: Text(
-                          '${'statement.voucher'.tr(namedArgs: {'number': p.voucherNumber})} – ${shortDate(p.date)}',
-                          style: AppTextTheme.caption,
-                        ),
-                      ),
-                      Text(
-                        '${formatNumber(p.amount)} ج.م',
-                        style: AppTextTheme.labelSmall.copyWith(
-                          color: AppColors.success,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (p.isPartOfLargerVoucher)
-                    Text(
-                      'statement.part_of_voucher'.tr(
-                        namedArgs: {'amount': formatNumber(p.voucherTotal)},
-                      ),
-                      style: secondary,
-                      textAlign: TextAlign.end,
-                    ),
-                ],
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'statement.paid_from'.tr(),
+                style: AppTextTheme.labelSmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
+            Icon(
+              expanded ? Icons.expand_less : Icons.expand_more,
+              color: AppColors.textSecondary,
+              size: 20.sp,
+            ),
+          ],
+        ),
+        if (expanded) ...[
+          SizedBox(height: 6.h),
+          if (parts.isEmpty)
+            Text('statement.no_parts'.tr(), style: secondary)
+          else
+            for (final p in parts)
+              Padding(
+                padding: EdgeInsets.only(bottom: 6.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.receipt_outlined,
+                          color: AppColors.textSecondary,
+                          size: 14.sp,
+                        ),
+                        SizedBox(width: 6.w),
+                        Expanded(
+                          child: Text(
+                            '${'statement.voucher'.tr(namedArgs: {'number': p.voucherNumber})} – ${formatDay(p.date)}',
+                            style: AppTextTheme.caption,
+                          ),
+                        ),
+                        Text(
+                          formatMoney(p.amount),
+                          style: AppTextTheme.labelSmall.copyWith(
+                            color: AppColors.success,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (p.isPartOfLargerVoucher)
+                      Text(
+                        'statement.part_of_voucher'.tr(
+                          namedArgs: {'amount': formatAmount(p.voucherTotal)},
+                        ),
+                        style: secondary,
+                        textAlign: TextAlign.end,
+                      ),
+                  ],
+                ),
+              ),
+        ],
       ],
     );
   }
@@ -472,43 +375,20 @@ class _PaidFromSection extends StatelessWidget {
 
 class _PaymentsLog extends StatelessWidget {
   final List<StatementPayment> payments;
-  final String Function(num) formatNumber;
-  final String Function(DateTime?) formatDate;
-
-  const _PaymentsLog({
-    required this.payments,
-    required this.formatNumber,
-    required this.formatDate,
-  });
+  const _PaymentsLog({required this.payments});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.bgSecondary,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.border),
-      ),
+    return SurfaceCard(
+      padding: EdgeInsets.all(14.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
-            child: Text('statement.payments_log'.tr(), style: AppTextTheme.h4),
-          ),
-          Divider(height: 1.h, color: AppColors.border),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-            itemCount: payments.length,
-            separatorBuilder: (_, _) => SizedBox(height: 8.h),
-            itemBuilder: (_, i) => _PaymentTile(
-              payment: payments[i],
-              formatNumber: formatNumber,
-              formatDate: formatDate,
-            ),
-          ),
+          Text('statement.payments_log'.tr(), style: AppTextTheme.h4),
+          for (final p in payments) ...[
+            SizedBox(height: 8.h),
+            _PaymentTile(payment: p),
+          ],
         ],
       ),
     );
@@ -517,14 +397,7 @@ class _PaymentsLog extends StatelessWidget {
 
 class _PaymentTile extends StatelessWidget {
   final StatementPayment payment;
-  final String Function(num) formatNumber;
-  final String Function(DateTime?) formatDate;
-
-  const _PaymentTile({
-    required this.payment,
-    required this.formatNumber,
-    required this.formatDate,
-  });
+  const _PaymentTile({required this.payment});
 
   @override
   Widget build(BuildContext context) {
@@ -548,25 +421,14 @@ class _PaymentTile extends StatelessWidget {
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: AppColors.bgPrimary,
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  label,
-                  style: AppTextTheme.captionBold.copyWith(color: color),
-                ),
-              ),
+              StatusChip(label: label, color: color, bg: bg),
               SizedBox(width: 10.w),
               Expanded(
                 child: Column(
@@ -578,12 +440,12 @@ class _PaymentTile extends StatelessWidget {
                       ),
                       style: AppTextTheme.labelMedium,
                     ),
-                    Text(formatDate(p.date), style: secondary),
+                    Text(formatDay(p.date), style: secondary),
                   ],
                 ),
               ),
               Text(
-                '${formatNumber(p.amount)} ج.م',
+                formatMoney(p.amount),
                 style: AppTextTheme.labelMedium.copyWith(
                   color: color,
                   fontWeight: FontWeight.w700,
@@ -601,7 +463,7 @@ class _PaymentTile extends StatelessWidget {
                         (i) => 'statement.installment_item'.tr(
                           namedArgs: {
                             'sequence': '${i.sequence}',
-                            'amount': formatNumber(i.amount),
+                            'amount': formatAmount(i.amount),
                           },
                         ),
                       )
@@ -621,34 +483,41 @@ class _PaymentTile extends StatelessWidget {
   }
 }
 
-class _MiniStat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  const _MiniStat({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+/// Paid / remaining split for an installment that is not fully paid.
+class _RowBreakdown extends StatelessWidget {
+  final StatementInstallment row;
+  const _RowBreakdown({required this.row});
 
   @override
   Widget build(BuildContext context) {
+    final pct = row.amount == 0
+        ? 0.0
+        : (row.paidAmount / row.amount).toDouble();
+    final remainColor = row.statusEnum == StatementInstallmentStatus.late
+        ? AppColors.error
+        : AppColors.warning;
     return Column(
       children: [
-        Text(
-          label,
-          style: AppTextTheme.caption.copyWith(color: AppColors.textSecondary),
-        ),
-        SizedBox(height: 2.h),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            style: AppTextTheme.labelSmall.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
+        SoftProgressBar(value: pct, color: AppColors.success, height: 4.h),
+        SizedBox(height: 6.h),
+        Row(
+          children: [
+            Text(
+              '${'statement.col_paid'.tr()}: ${formatMoney(row.paidAmount)}',
+              style: AppTextTheme.text9.copyWith(
+                fontSize: 10.sp,
+                color: AppColors.success,
+              ),
             ),
-          ),
+            const Spacer(),
+            Text(
+              '${'statement.col_remain'.tr()}: ${formatMoney(row.remaining)}',
+              style: AppTextTheme.text9.copyWith(
+                fontSize: 10.sp,
+                color: remainColor,
+              ),
+            ),
+          ],
         ),
       ],
     );
