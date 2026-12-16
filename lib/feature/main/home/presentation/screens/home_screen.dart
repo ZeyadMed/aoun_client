@@ -14,6 +14,7 @@ import 'package:aoun_client/feature/main/home/presentation/widget/active_contrac
 import 'package:aoun_client/feature/main/home/presentation/widget/custom_late_date_widget.dart';
 import 'package:aoun_client/feature/main/home/presentation/widget/home_header_section.dart';
 import 'package:aoun_client/feature/main/home/presentation/widget/recent_payments_section.dart';
+import 'package:aoun_client/feature/main/profile/presentation/logic/get_profile_cubit.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 
@@ -38,6 +39,8 @@ class HomeScreen extends StatelessWidget {
         BlocProvider(
           create: (_) => getIt<RecentPaymentsCubit>()..getRecentPayments(),
         ),
+        // Only for the client photo in the greeting bar.
+        BlocProvider(create: (_) => getIt<GetProfileCubit>()..getProfile()),
       ],
       child: const _HomeView(),
     );
@@ -52,6 +55,7 @@ class _HomeView extends StatelessWidget {
     context.read<GetOverdueInstallmentsCubit>().getOverdueInstallments(),
     context.read<GetRecentContractsCubit>().getRecentContracts(),
     context.read<RecentPaymentsCubit>().getRecentPayments(),
+    context.read<GetProfileCubit>().getProfile(),
   ]);
 
   /// A brand-new user (no contracts, no payments) gets one welcome card and

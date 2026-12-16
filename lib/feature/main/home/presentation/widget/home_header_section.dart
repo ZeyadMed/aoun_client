@@ -9,9 +9,11 @@ import 'package:aoun_client/core/router/app_router.dart';
 import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
 import 'package:aoun_client/core/theme/privacy_controller.dart';
+import 'package:aoun_client/core/widgets/stateless/client_photo.dart';
 import 'package:aoun_client/core/widgets/widgets.dart';
 import 'package:aoun_client/feature/main/home/presentation/bloc/dashboard_summary_cubit.dart';
 import 'package:aoun_client/feature/main/home/presentation/widget/quik_buttom.dart';
+import 'package:aoun_client/feature/main/profile/presentation/logic/get_profile_cubit.dart';
 
 String formatAmount(num value) => value
     .toStringAsFixed(value.truncateToDouble() == value ? 0 : 2)
@@ -124,6 +126,9 @@ class _GreetingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initial = name.trim().isEmpty ? '' : name.trim().characters.first;
+    final imageUrl = context.select<GetProfileCubit, String?>(
+      (cubit) => cubit.state.data?.imageUrl,
+    );
     return Row(
       children: [
         Container(
@@ -135,12 +140,16 @@ class _GreetingBar extends StatelessWidget {
             border: Border.all(color: AppColors.highlight, width: 2),
           ),
           alignment: Alignment.center,
-          child: initial.isEmpty
-              ? Icon(Icons.person_rounded, color: Colors.white, size: 22.sp)
-              : Text(
-                  initial,
-                  style: AppTextTheme.h3.copyWith(color: Colors.white),
-                ),
+          child: ClientPhoto(
+            imageUrl: imageUrl,
+            size: 46.w - 4, // inside the 2px border
+            fallback: initial.isEmpty
+                ? Icon(Icons.person_rounded, color: Colors.white, size: 22.sp)
+                : Text(
+                    initial,
+                    style: AppTextTheme.h3.copyWith(color: Colors.white),
+                  ),
+          ),
         ),
         SizedBox(width: 12.w),
         Expanded(

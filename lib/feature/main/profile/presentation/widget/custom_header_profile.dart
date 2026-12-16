@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +9,7 @@ import 'package:aoun_client/core/theme/app_colors.dart';
 import 'package:aoun_client/core/theme/app_text_theme.dart';
 import 'package:aoun_client/core/router/app_router.dart';
 import 'package:aoun_client/core/theme/privacy_controller.dart';
+import 'package:aoun_client/core/widgets/stateless/client_photo.dart';
 import 'package:aoun_client/core/widgets/stateless/settings_kit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/logout/presentation/widget/logout_button.dart';
@@ -133,15 +133,6 @@ class _IdentityHero extends StatelessWidget {
     final name = profile.fullName.trim();
     final initial = name.isEmpty ? '?' : name.characters.first;
     final top = MediaQuery.of(context).padding.top;
-    final imageUrl = profile.imageUrl;
-    // Shown when there is no photo, while it loads, and if it fails to load.
-    final initialText = Text(
-      initial,
-      style: AppTextTheme.display2.copyWith(
-        color: const Color(0xff3B2DB8),
-        height: 1.2,
-      ),
-    );
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -187,19 +178,17 @@ class _IdentityHero extends StatelessWidget {
                   child: CircleAvatar(
                     radius: 40.r,
                     backgroundColor: Colors.white,
-                    child: imageUrl == null || imageUrl.isEmpty
-                        ? initialText
-                        : ClipOval(
-                            child: CachedNetworkImage(
-                              imageUrl: imageUrl,
-                              width: 80.r,
-                              height: 80.r,
-                              fit: BoxFit.cover,
-                              placeholder: (_, _) => Center(child: initialText),
-                              errorWidget: (_, _, _) =>
-                                  Center(child: initialText),
-                            ),
-                          ),
+                    child: ClientPhoto(
+                      imageUrl: profile.imageUrl,
+                      size: 80.r,
+                      fallback: Text(
+                        initial,
+                        style: AppTextTheme.display2.copyWith(
+                          color: const Color(0xff3B2DB8),
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 SizedBox(height: 12.h),
