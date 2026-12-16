@@ -31,6 +31,7 @@ class RegisterBloc extends Bloc<RegisterEvent, BaseState<RegisterResponse>> {
       deviceId: event.deviceId,
       deviceInfo: event.deviceInfo,
       deviceToken: event.deviceToken,
+      image: event.image,
     );
 
     result.fold(

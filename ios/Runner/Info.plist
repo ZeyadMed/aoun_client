@@ -26,6 +26,10 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
+		<key>NSCameraUsageDescription</key>
+		<string>نحتاج الكاميرا لالتقاط صورتك الشخصية وإضافتها لحسابك.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>نحتاج الوصول للصور لاختيار صورتك الشخصية وإضافتها لحسابك.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

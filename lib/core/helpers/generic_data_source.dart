@@ -107,10 +107,23 @@ class GenericDataSource {
     Map<String, dynamic>? headers,
     T Function(dynamic)? fromJson,
     bool skipAuthRefresh = false, // Add this parameter
+    bool multipart = false, // Send data as multipart/form-data (File allowed)
   }) async {
+    FormData? formData;
+    if (multipart) {
+      try {
+        formData = FormData.fromMap(await _processFormData(data ?? {}));
+      } catch (e) {
+        // e.g. the picked file no longer exists
+        loggerError('Failed to build form data: $e');
+        return Left(UnknownFailure(message: e.toString()));
+      }
+    }
+
     final result = await _apiConsumer.post(
       endpoint,
-      data: data,
+      data: multipart ? null : data,
+      formData: formData,
       queryParameters: queryParameters,
       headers: {...headers ?? {}},
       skipAuthRefresh: skipAuthRefresh, // Pass it through

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 
 class RegisterEvent extends Equatable {
@@ -12,6 +14,9 @@ class RegisterEvent extends Equatable {
   final String deviceId;
   final String deviceInfo;
   final String deviceToken;
+
+  /// Optional client photo.
+  final File? image;
   const RegisterEvent({
     required this.fullname,
     required this.email,
@@ -24,6 +29,7 @@ class RegisterEvent extends Equatable {
     required this.deviceId,
     required this.deviceInfo,
     required this.deviceToken,
+    this.image,
   });
 
   @override
@@ -39,5 +45,6 @@ class RegisterEvent extends Equatable {
     deviceId,
     deviceInfo,
     deviceToken,
+    image?.path,
   ];
 }

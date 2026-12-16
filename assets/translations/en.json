@@ -88,6 +88,12 @@
     "or": "or",
     "account_created_sub": "Your account is ready, start shopping in installments",
     "otp_expired": "The code has expired",
+    "image_optional": "Photo (optional)",
+    "image_change": "Change photo",
+    "image_camera": "Take a photo",
+    "image_gallery": "Choose from gallery",
+    "image_remove": "Remove photo",
+    "image_pick_failed": "Couldn't pick a photo. Make sure the app can access your camera and photos",
     "terms_body": "1. By using the app, you agree to use it lawfully and responsibly.\n\n2. Some basic data is collected to improve the experience and provide the service.\n\n3. We keep your data private and don't share it with third parties unless legally required.\n\n4. We may update these terms from time to time; continuing to use the app means you accept the updates.\n\n5. For any questions about privacy or these terms, contact our support team."
   },
   "home": {

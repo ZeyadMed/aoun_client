@@ -19,6 +19,9 @@ class GetProfileModel extends Equatable {
 
   final String joinDate;
 
+  /// Full URL of the client photo, or null when there is none.
+  final String? imageUrl;
+
   const GetProfileModel({
     required this.fullName,
     required this.phoneNumber,
@@ -32,6 +35,7 @@ class GetProfileModel extends Equatable {
     required this.durationYears,
     required this.durationMonths,
     required this.joinDate,
+    this.imageUrl,
   });
 
   factory GetProfileModel.fromJson(Map<String, dynamic> json) {
@@ -54,6 +58,7 @@ class GetProfileModel extends Equatable {
       durationMonths: json['durationMonths'] ?? 0,
 
       joinDate: json['joinDate'] ?? '',
+      imageUrl: json['imageUrl'] as String?,
     );
   }
 
@@ -71,5 +76,6 @@ class GetProfileModel extends Equatable {
     durationYears,
     durationMonths,
     joinDate,
+    imageUrl,
   ];
 }

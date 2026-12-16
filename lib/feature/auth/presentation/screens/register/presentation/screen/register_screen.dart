@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -25,6 +25,7 @@ import 'package:aoun_client/feature/auth/presentation/widgets/address_field.dart
 import 'package:aoun_client/feature/auth/presentation/widgets/agree_terms_checkbox.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/auth_primary_button.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/auth_scaffold.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/client_image_field.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/email_field.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/field_label.dart';
 import 'package:aoun_client/feature/auth/presentation/widgets/name_field.dart';
@@ -81,6 +82,7 @@ class _RegisterViewState extends State<_RegisterView> {
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
 
+  File? _image;
   int _step = 0;
   bool _whatsappSameAsPhone = true;
   bool _agreed = true;
@@ -163,6 +165,7 @@ class _RegisterViewState extends State<_RegisterView> {
         deviceId: deviceId,
         deviceInfo: _platformName(),
         deviceToken: '',
+        image: _image,
       ),
     );
   }
@@ -255,6 +258,11 @@ class _RegisterViewState extends State<_RegisterView> {
     switch (_step) {
       case 0:
         return _fields([
+          ClientImageField(
+            image: _image,
+            onChanged: (file) => setState(() => _image = file),
+          ),
+          SizedBox(height: 18.h),
           const FieldLabel('auth.full_name'),
           NameField(controller: _name),
           SizedBox(height: 18.h),

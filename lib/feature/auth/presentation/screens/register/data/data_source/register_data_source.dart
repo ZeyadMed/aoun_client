@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:aoun_client/core/http/either.dart';
 import 'package:aoun_client/core/http/failure.dart';
 import 'package:aoun_client/core/http/http.dart';
@@ -18,6 +20,7 @@ abstract interface class RegisterDataSource {
     required String deviceId,
     required String deviceInfo,
     required String deviceToken,
+    File? image,
   });
 }
 
@@ -38,25 +41,30 @@ class RegisterDataSourceImpl implements RegisterDataSource {
     required String deviceId,
     required String deviceInfo,
     required String deviceToken,
+    File? image,
   }) {
     // Registration creates an inactive account and returns no tokens, so
     // nothing is cached here and no Authorization header is set: the user
     // has to wait for admin activation and then log in normally.
     return genericDataSource.postData<RegisterResponse>(
       endpoint: Endpoints.register,
+      // Sent as multipart/form-data because of the optional photo. Empty
+      // values are left out instead of being sent as blank fields.
+      multipart: true,
       data: {
-        "fullName": fullname,
-        "email": email,
-        "nationalId": nationalId,
-        "address": address,
-        "phoneNumber": phoneNumber,
-        "whatsappNumber": whatsappNumber,
-        "password": password,
-        "rememberMe": rememberMe,
-        "deviceInfo": deviceInfo,
-        "deviceId": deviceId,
-        "deviceToken": deviceToken,
-      },
+        "FullName": fullname,
+        "Email": email,
+        "NationalId": nationalId,
+        "Address": address,
+        "PhoneNumber": phoneNumber,
+        "WhatsappNumber": whatsappNumber,
+        "Password": password,
+        "RememberMe": rememberMe,
+        "DeviceInfo": deviceInfo,
+        "DeviceId": deviceId,
+        "DeviceToken": deviceToken,
+        "Image": image,
+      }..removeWhere((_, value) => value == null || value == ''),
       fromJson: (json) =>
           RegisterResponse.fromJson(json as Map<String, dynamic>),
       headers: {"Authorization": null},
