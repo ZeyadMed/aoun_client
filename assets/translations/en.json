@@ -266,7 +266,16 @@
     "no_contracts_sub": "You have no contracts yet",
     "no_data": "No data to display",
     "retry": "Retry",
-    "paid_on": "paid on"
+    "paid_on": "paid on",
+    "paid_from": "Paid from",
+    "voucher": "Voucher {number}",
+    "part_of_voucher": "(part of a {amount} EGP payment)",
+    "no_parts": "No voucher details",
+    "payments_log": "Payment History",
+    "down_payment": "Down payment",
+    "installment_payment": "Installment",
+    "covered": "Covered: {items}",
+    "installment_item": "Installment {sequence} ({amount})"
   },
   "profile": {
     "title": "My Account",

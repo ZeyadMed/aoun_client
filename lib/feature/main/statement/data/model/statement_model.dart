@@ -14,6 +14,7 @@ class StatementModel extends Equatable {
   final StatementProgress progress;
   final StatementNextInstallment? nextInstallment;
   final List<StatementInstallment> installments;
+  final List<StatementPayment> payments;
 
   const StatementModel({
     required this.contractId,
@@ -27,6 +28,7 @@ class StatementModel extends Equatable {
     required this.progress,
     required this.nextInstallment,
     required this.installments,
+    required this.payments,
   });
 
   bool get isLate =>
@@ -53,6 +55,10 @@ class StatementModel extends Equatable {
         .whereType<Map<String, dynamic>>()
         .map(StatementInstallment.fromJson)
         .toList(),
+        payments: ((json['payments'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(StatementPayment.fromJson)
+            .toList(),
   );
 
   @override
@@ -67,6 +73,7 @@ class StatementModel extends Equatable {
     progress,
     nextInstallment,
     installments,
+        payments,
   ];
 }
 
@@ -126,6 +133,7 @@ class StatementInstallment extends Equatable {
   final num remaining;
   final String rawStatus;
   final DateTime? paidDate;
+  final List<StatementInstallmentPart> parts;
 
   const StatementInstallment({
     required this.sequence,
@@ -135,6 +143,7 @@ class StatementInstallment extends Equatable {
     required this.remaining,
     required this.rawStatus,
     required this.paidDate,
+    required this.parts,
   });
 
   StatementInstallmentStatus get statusEnum {
@@ -161,16 +170,107 @@ class StatementInstallment extends Equatable {
         remaining: (json['remaining'] as num?) ?? 0,
         rawStatus: json['status'] ?? '',
         paidDate: DateTime.tryParse(json['paidDate'] ?? ''),
+        parts: ((json['parts'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(StatementInstallmentPart.fromJson)
+            .toList(),
       );
 
   @override
   List<Object?> get props => [
-    sequence,
-    dueDate,
-    amount,
-    paidAmount,
-    remaining,
-    rawStatus,
-    paidDate,
-  ];
+        sequence,
+        dueDate,
+        amount,
+        paidAmount,
+        remaining,
+        rawStatus,
+        paidDate,
+        parts,
+      ];
+}
+
+/// جزء من سند دفع اتخصم على قسط معيّن.
+/// [voucherTotal] هو إجمالي السند كله، لأن السند الواحد ممكن يغطي أكتر من قسط.
+class StatementInstallmentPart extends Equatable {
+  final String voucherNumber;
+  final DateTime? date;
+  final num amount;
+  final num voucherTotal;
+
+  const StatementInstallmentPart({
+    required this.voucherNumber,
+    required this.date,
+    required this.amount,
+    required this.voucherTotal,
+  });
+
+  bool get isPartOfLargerVoucher => amount < voucherTotal;
+
+  factory StatementInstallmentPart.fromJson(Map<String, dynamic> json) =>
+      StatementInstallmentPart(
+        voucherNumber: json['voucherNumber']?.toString() ?? '',
+        date: DateTime.tryParse(json['date'] ?? ''),
+        amount: (json['amount'] as num?) ?? 0,
+        voucherTotal: (json['voucherTotal'] as num?) ?? 0,
+      );
+
+  @override
+  List<Object?> get props => [voucherNumber, date, amount, voucherTotal];
+}
+
+class StatementPayment extends Equatable {
+  final String voucherNumber;
+  final DateTime? date;
+  final num amount;
+  final String kind;
+  final String notes;
+  final List<StatementPaymentInstallment> installments;
+
+  const StatementPayment({
+    required this.voucherNumber,
+    required this.date,
+    required this.amount,
+    required this.kind,
+    required this.notes,
+    required this.installments,
+  });
+
+  bool get isDownPayment => kind.toLowerCase() == 'downpayment';
+
+  factory StatementPayment.fromJson(Map<String, dynamic> json) =>
+      StatementPayment(
+        voucherNumber: json['voucherNumber']?.toString() ?? '',
+        date: DateTime.tryParse(json['date'] ?? ''),
+        amount: (json['amount'] as num?) ?? 0,
+        kind: json['kind'] ?? '',
+        notes: json['notes'] ?? '',
+        installments: ((json['installments'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(StatementPaymentInstallment.fromJson)
+            .toList(),
+      );
+
+  @override
+  List<Object?> get props =>
+      [voucherNumber, date, amount, kind, notes, installments];
+}
+
+/// القسط اللي الدفعة غطّته والمبلغ اللي راح عليه.
+class StatementPaymentInstallment extends Equatable {
+  final int sequence;
+  final num amount;
+
+  const StatementPaymentInstallment({
+    required this.sequence,
+    required this.amount,
+  });
+
+  factory StatementPaymentInstallment.fromJson(Map<String, dynamic> json) =>
+      StatementPaymentInstallment(
+        sequence: (json['sequence'] as num?)?.toInt() ?? 0,
+        amount: (json['amount'] as num?) ?? 0,
+      );
+
+  @override
+  List<Object?> get props => [sequence, amount];
 }

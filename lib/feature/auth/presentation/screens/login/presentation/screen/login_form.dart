@@ -11,11 +11,13 @@ import 'package:aoun_client/core/enum/snack_bar_enum.dart';
 import 'package:aoun_client/core/enum/status.dart';
 import 'package:aoun_client/core/extensions/extensions.dart';
 import 'package:aoun_client/core/extention/custom_loading.dart';
+import 'package:aoun_client/core/http/failure.dart';
 import 'package:aoun_client/core/service_locator/service_locator.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/login/presentation/logic/login_bloc.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/login/presentation/logic/login_event.dart';
 import 'package:aoun_client/core/local_storage/local_storage.dart';
 import 'package:aoun_client/feature/auth/presentation/screens/register/data/models/user_token.dart';
+import 'package:aoun_client/feature/auth/presentation/widgets/account_activation_dialog.dart';
 
 import '../../../../../../../core/router/app_router.dart';
 
@@ -97,6 +99,14 @@ class _LoginFormViewState extends State<_LoginFormView> {
           context.go(AppRouter.home);
         } else if (state.status == Status.failure) {
           AppLoading.hide(context);
+          if (state.failure is AccountInactiveFailure) {
+            AccountActivationDialog.show(
+              context,
+              message: state.errorMessage ?? state.failure!.message,
+              buttonLabel: 'حسنًا',
+            );
+            return;
+          }
           context.showTopSnackBar(
             message: state.errorMessage ?? 'auth.generic_error'.tr(),
             type: SnackBarType.error,

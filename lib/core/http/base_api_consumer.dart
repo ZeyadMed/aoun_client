@@ -108,9 +108,9 @@ class ApiConsumerImpl implements ApiConsumer {
     final deviceId = await HiveServiceImpl.instance.getDeviceId();
     final deviceInfo = HiveServiceImpl.instance.getDeviceInfo();
 
-    if (refreshToken == null) {
+    if (refreshToken == null || refreshToken.isEmpty) {
       loggerWarn('No refresh token available');
-      _navigateToLogin();
+      await _navigateToLogin();
       return false;
     }
 
@@ -136,25 +136,49 @@ class ApiConsumerImpl implements ApiConsumer {
 
       if (response.data is Map<String, dynamic>) {
         final newToken = UserToken.fromJson(response.data);
-        getIt<ITokenCache>().saveAccessToken(newToken);
-        updateHeader({"Authorization": "Bearer ${newToken.accessToken}"});
-        loggerInfo('Token refreshed successfully');
-        return true;
+        if (newToken.accessToken.isNotEmpty) {
+          await getIt<ITokenCache>().saveAccessToken(newToken);
+          updateHeader({"Authorization": "Bearer ${newToken.accessToken}"});
+          loggerInfo('Token refreshed successfully');
+          return true;
+        }
       }
 
       loggerWarn('Invalid response from refresh endpoint');
-      _navigateToLogin();
+      await _navigateToLogin();
+      return false;
+    } on DioException catch (e) {
+      // 401 here means the refresh token is no longer valid — e.g. the admin
+      // deactivated this client while they were logged in. Show the server's
+      // message (Arabic) when there is one.
+      loggerError('Token refresh failed: ${e.response?.statusCode} $e');
+      await _navigateToLogin(message: _serverMessage(e.response?.data));
       return false;
     } catch (e) {
       loggerError('Token refresh failed: $e');
-      _navigateToLogin();
+      await _navigateToLogin();
       return false;
     }
   }
 
-  void _navigateToLogin() {
-    getIt<ITokenCache>().clearAccessToken();
+  String? _serverMessage(dynamic data) {
+    if (data is Map && data['message'] != null) {
+      final message = data['message'].toString().trim();
+      if (message.isNotEmpty) return message;
+    }
+    return null;
+  }
+
+  /// Clears the whole session (tokens + cached user) and sends the user to
+  /// the login screen.
+  Future<void> _navigateToLogin({String? message}) async {
     _dio.options.headers.remove('Authorization');
+    try {
+      await getIt<ITokenCache>().clearAccessToken();
+      await getIt<IUserCache>().clearUserModel();
+    } catch (e) {
+      loggerError('Failed to clear session: $e');
+    }
 
     AppRouter.router.go(AppRouter.login);
 
@@ -162,7 +186,7 @@ class ApiConsumerImpl implements ApiConsumer {
         navigatorKey.currentContext ??
         AppRouter.router.routerDelegate.navigatorKey.currentContext;
     context?.showTopSnackBar(
-      message: 'errors.session_expired'.tr(),
+      message: message ?? 'errors.session_expired'.tr(),
       type: SnackBarType.error,
     );
   }

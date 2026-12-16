@@ -47,7 +47,15 @@ class LoginDataSourceImpl implements LoginDataSource {
       skipAuthRefresh: true,
     );
 
-    return result.fold((fail) => Left(fail), (right) async {
+    return result.fold((fail) {
+      // Correct password on a not-yet-activated account → 400 with
+      // "حسابك غير مفعّل. برجاء انتظار التفعيل من الإدارة."
+      if (fail is! AccountInactiveFailure &&
+          AccountInactiveFailure.matches(fail.message)) {
+        return Left(AccountInactiveFailure(message: fail.message));
+      }
+      return Left(fail);
+    }, (right) async {
       try {
         await getIt<ITokenCache>().saveAccessToken(right);
 

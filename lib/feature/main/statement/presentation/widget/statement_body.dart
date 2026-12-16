@@ -90,6 +90,14 @@ class StatementBody extends StatelessWidget {
           ),
         ],
         if (c.nextInstallment != null) ...[
+        if (c.payments.isNotEmpty) ...[
+          SizedBox(height: 10.h),
+          _PaymentsLog(
+            payments: c.payments,
+            formatNumber: _formatNumber,
+            formatDate: _formatDate,
+          ),
+        ],
           SizedBox(height: 12.h),
           SurfaceCard(
             padding: EdgeInsets.all(14.w),
@@ -239,40 +247,408 @@ class _Schedule extends StatelessWidget {
 }
 
 /// Paid / remaining split for an installment that is not fully paid.
-class _RowBreakdown extends StatelessWidget {
+class _RowBreakdown extends StatefulWidget {
   final StatementInstallment row;
   const _RowBreakdown({required this.row});
 
   @override
+  State<_InstallmentTile> createState() => _InstallmentTileState();
+}
+
+class _InstallmentTileState extends State<_InstallmentTile> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final pct = row.amount == 0
+    final row = widget.row;
+    final formatNumber = widget.formatNumber;
+    final shortDate = widget.shortDate;
+    final pct = widget.row.amount == 0
         ? 0.0
         : (row.paidAmount / row.amount).toDouble();
     final remainColor = row.statusEnum == StatementInstallmentStatus.late
         ? AppColors.error
         : AppColors.warning;
-    return Column(
-      children: [
-        SoftProgressBar(value: pct, color: AppColors.success, height: 4.h),
-        SizedBox(height: 6.h),
-        Row(
+    // قسط مش مدفوع ومفيش سندات عليه → مفيش قسم "تم السداد من".
+    final canExpand =
+        row.parts.isNotEmpty ||
+        row.statusEnum == StatementInstallmentStatus.paid;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: canExpand ? () => setState(() => _expanded = !_expanded) : null,
+      child: Container(
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: AppColors.bgPrimary,
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '${'statement.col_paid'.tr()}: ${formatMoney(row.paidAmount)}',
-              style: AppTextTheme.text9.copyWith(
-                fontSize: 10.sp,
-                color: AppColors.success,
+            Row(
+              children: [
+                Container(
+                  width: 32.w,
+                  height: 32.h,
+                  decoration: BoxDecoration(
+                    color: st.$2,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${row.sequence}',
+                      style: AppTextTheme.labelMedium.copyWith(
+                        color: st.$1,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        shortDate(row.dueDate),
+                        style: AppTextTheme.labelMedium,
+                      ),
+                      if (row.paidDate != null)
+                        Padding(
+                          padding: EdgeInsets.only(top: 2.h),
+                          child: Text(
+                            '${'statement.paid_status'.tr()}: ${shortDate(row.paidDate)}',
+                            style: AppTextTheme.caption.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: st.$2,
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    st.$3,
+                    style: AppTextTheme.captionBold.copyWith(color: st.$1),
+                  ),
+                ),
+                if (canExpand) ...[
+                  SizedBox(width: 4.w),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: AppColors.textSecondary,
+                    size: 20.sp,
+                  ),
+                ],
+              ],
+            ),
+            SizedBox(height: 10.h),
+            Row(
+              children: [
+                Expanded(
+                  child: _MiniStat(
+                    label: 'statement.col_due'.tr(),
+                    value: '${formatNumber(row.amount)} ج.م',
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Container(width: 1, height: 28.h, color: AppColors.border),
+                Expanded(
+                  child: _MiniStat(
+                    label: 'statement.col_paid'.tr(),
+                    value: '${formatNumber(row.paidAmount)} ج.م',
+                    color: AppColors.success,
+                  ),
+                ),
+                Container(width: 1, height: 28.h, color: AppColors.border),
+                Expanded(
+                  child: _MiniStat(
+                    label: 'statement.col_remain'.tr(),
+                    value: '${formatNumber(row.remaining)} ج.م',
+                    color: remainColor,
+                  ),
+                ),
+              ],
+            ),
+            if (canExpand && _expanded)
+              _PaidFromSection(
+                parts: row.parts,
+                formatNumber: formatNumber,
+                shortDate: shortDate,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PaidFromSection extends StatelessWidget {
+  final List<StatementInstallmentPart> parts;
+  final String Function(num) formatNumber;
+  final String Function(DateTime?) shortDate;
+
+  const _PaidFromSection({
+    required this.parts,
+    required this.formatNumber,
+    required this.shortDate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = AppTextTheme.caption.copyWith(
+      color: AppColors.textSecondary,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: 10.h),
+        Divider(height: 1.h, color: AppColors.border),
+        SizedBox(height: 8.h),
+        Text(
+          'statement.paid_from'.tr(),
+          style: AppTextTheme.labelSmall.copyWith(fontWeight: FontWeight.w700),
+        ),
+        SizedBox(height: 6.h),
+        if (parts.isEmpty)
+          Text('statement.no_parts'.tr(), style: secondary)
+        else
+          ...parts.map(
+            (p) => Padding(
+              padding: EdgeInsets.only(bottom: 6.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.receipt_outlined,
+                        color: AppColors.textSecondary,
+                        size: 14.sp,
+                      ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: Text(
+                          '${'statement.voucher'.tr(namedArgs: {'number': p.voucherNumber})} – ${shortDate(p.date)}',
+                          style: AppTextTheme.caption,
+                        ),
+                      ),
+                      Text(
+                        '${formatNumber(p.amount)} ج.م',
+                        style: AppTextTheme.labelSmall.copyWith(
+                          color: AppColors.success,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (p.isPartOfLargerVoucher)
+                    Text(
+                      'statement.part_of_voucher'.tr(
+                        namedArgs: {'amount': formatNumber(p.voucherTotal)},
+                      ),
+                      style: secondary,
+                      textAlign: TextAlign.end,
+                    ),
+                ],
               ),
             ),
-            const Spacer(),
-            Text(
-              '${'statement.col_remain'.tr()}: ${formatMoney(row.remaining)}',
-              style: AppTextTheme.text9.copyWith(
-                fontSize: 10.sp,
-                color: remainColor,
+          ),
+      ],
+    );
+  }
+}
+
+class _PaymentsLog extends StatelessWidget {
+  final List<StatementPayment> payments;
+  final String Function(num) formatNumber;
+  final String Function(DateTime?) formatDate;
+
+  const _PaymentsLog({
+    required this.payments,
+    required this.formatNumber,
+    required this.formatDate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bgSecondary,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
+            child: Text('statement.payments_log'.tr(), style: AppTextTheme.h4),
+          ),
+          Divider(height: 1.h, color: AppColors.border),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+            itemCount: payments.length,
+            separatorBuilder: (_, _) => SizedBox(height: 8.h),
+            itemBuilder: (_, i) => _PaymentTile(
+              payment: payments[i],
+              formatNumber: formatNumber,
+              formatDate: formatDate,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentTile extends StatelessWidget {
+  final StatementPayment payment;
+  final String Function(num) formatNumber;
+  final String Function(DateTime?) formatDate;
+
+  const _PaymentTile({
+    required this.payment,
+    required this.formatNumber,
+    required this.formatDate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = payment;
+    final (color, bg, label) = p.isDownPayment
+        ? (
+            AppColors.mainAppColor,
+            AppColors.mainLight,
+            'statement.down_payment'.tr(),
+          )
+        : (
+            AppColors.success,
+            AppColors.successLight,
+            'statement.installment_payment'.tr(),
+          );
+    final secondary = AppTextTheme.caption.copyWith(
+      color: AppColors.textSecondary,
+    );
+
+    return Container(
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: AppColors.bgPrimary,
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Text(
+                  label,
+                  style: AppTextTheme.captionBold.copyWith(color: color),
+                ),
               ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'statement.voucher'.tr(
+                        namedArgs: {'number': p.voucherNumber},
+                      ),
+                      style: AppTextTheme.labelMedium,
+                    ),
+                    Text(formatDate(p.date), style: secondary),
+                  ],
+                ),
+              ),
+              Text(
+                '${formatNumber(p.amount)} ج.م',
+                style: AppTextTheme.labelMedium.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          if (!p.isDownPayment && p.installments.isNotEmpty) ...[
+            SizedBox(height: 8.h),
+            Text(
+              'statement.covered'.tr(
+                namedArgs: {
+                  'items': p.installments
+                      .map(
+                        (i) => 'statement.installment_item'.tr(
+                          namedArgs: {
+                            'sequence': '${i.sequence}',
+                            'amount': formatNumber(i.amount),
+                          },
+                        ),
+                      )
+                      .join(' – '),
+                },
+              ),
+              style: AppTextTheme.caption,
             ),
           ],
+          if (p.notes.isNotEmpty) ...[
+            SizedBox(height: 4.h),
+            Text(p.notes, style: secondary),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: AppTextTheme.caption.copyWith(color: AppColors.textSecondary),
+        ),
+        SizedBox(height: 2.h),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: AppTextTheme.labelSmall.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ],
     );

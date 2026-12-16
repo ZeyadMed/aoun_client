@@ -266,7 +266,16 @@
     "no_contracts_sub": "لم يتم إنشاء أي عقد حتى الآن",
     "no_data": "لا توجد بيانات لعرضها",
     "retry": "إعادة محاولة",
-    "paid_on": "دُفع في"
+    "paid_on": "دُفع في",
+    "paid_from": "تم السداد من",
+    "voucher": "سند {number}",
+    "part_of_voucher": "(جزء من دفعة بقيمة {amount} ج.م)",
+    "no_parts": "لا توجد تفاصيل للسندات",
+    "payments_log": "سجل الدفعات",
+    "down_payment": "مقدم",
+    "installment_payment": "قسط",
+    "covered": "سددت: {items}",
+    "installment_item": "قسط {sequence} ({amount})"
   },
   "profile": {
     "title": "حسابي",

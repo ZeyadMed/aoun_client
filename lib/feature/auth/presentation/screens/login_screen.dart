@@ -11,15 +11,38 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AuthScaffold(
-      title: 'auth.welcome_back'.tr(),
-      subtitle: 'auth.login_sub'.tr(),
-      footer: AuthFooterLink(
-        question: 'auth.no_account'.tr(),
-        action: 'auth.register'.tr(),
-        onTap: () => context.push(AppRouter.register),
+    final isLogin = _tab == 0;
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            AuthHeader(
+              title: 'تقسيط برو',
+              subtitle: isLogin ? 'auth.log_in'.tr() : 'auth.register'.tr(),
+            ),
+            Padding(
+              padding: EdgeInsets.all(22.w),
+              child: Column(
+                children: [
+                  AuthTabBar(
+                    selectedIndex: _tab,
+                    labels: const ['تسجيل الدخول', 'إنشاء حساب'],
+                    onChanged: (i) => setState(() => _tab = i),
+                  ),
+                  SizedBox(height: 20.h),
+                  isLogin
+                      ? const LoginForm()
+                      : RegisterForm(
+                          onBackToLogin: () => setState(() => _tab = 0),
+                        ),
+                  SizedBox(height: 20.h),
+                  // if (isLogin) const TermsAgreeText(),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-      child: const LoginForm(),
     );
   }
 }

@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aoun_client/core/bloc/paginated_bloc/exports.dart';
 import 'package:aoun_client/core/enum/status.dart';
 import 'package:aoun_client/core/service_locator/service_locator.dart';
+import 'package:aoun_client/feature/main/catalog/presentation/widget/widgets.dart'
+    show BouncingRefresh;
 import 'package:aoun_client/feature/main/statement/data/model/contract_product_model.dart';
 import 'package:aoun_client/feature/main/statement/data/model/statements_model.dart';
 import 'package:aoun_client/feature/main/statement/presentation/bloc/get_contract_products_cubit.dart';
@@ -67,6 +69,16 @@ class _StatementViewState extends State<_StatementView> {
     context.read<GetStatementCubit>().getStatement(id);
   }
 
+  // الإدارة ممكن تعدّل أو تحذف دفعات، فالكشف لازم يتجاب من جديد مش من الذاكرة.
+  Future<void> _refresh() async {
+    final id = _selectedProductId;
+    if (id == null) {
+      await context.read<GetContractProductsCubit>().getContractProducts();
+      return;
+    }
+    await context.read<GetStatementCubit>().getStatement(id, refresh: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -109,17 +121,15 @@ class _StatementViewState extends State<_StatementView> {
                     return BouncingRefresh(
                       onRefresh: _refresh,
                       child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.all(12.w),
                         children: [
-                          _ProductSelector(
+                          _ProductDropdown(
                             products: products,
                             selectedId: _selectedProductId,
                             onChanged: _selectProduct,
                           ),
-                          SizedBox(height: 16.h),
+                          SizedBox(height: 10.h),
                           BlocBuilder<
                             GetStatementCubit,
                             BaseState<StatementsModel>
@@ -135,7 +145,7 @@ class _StatementViewState extends State<_StatementView> {
                                 return _ErrorState(
                                   message:
                                       statementState.errorMessage ??
-                                      'common.error'.tr(),
+                                      'حدث خطأ ما',
                                   onRetry: () => context
                                       .read<GetStatementCubit>()
                                       .getStatement(_selectedProductId ?? 0),
@@ -152,11 +162,15 @@ class _StatementViewState extends State<_StatementView> {
                                   ) {
                                     final statement = data.statements[index];
                                     return Padding(
-                                      padding: EdgeInsets.only(bottom: 24.h),
-                                      child: StatementBody(
-                                        statement: statement,
-                                        index: index + 1,
-                                        count: data.statements.length,
+                                      padding: EdgeInsets.only(bottom: 16.h),
+                                      child: _ContractCardWrapper(
+                                        contractNumber:
+                                            statement.contractNumber,
+                                        contractIndex: index + 1,
+                                        totalContracts: data.statements.length,
+                                        child: StatementBody(
+                                          statement: statement,
+                                        ),
                                       ),
                                     );
                                   }),
@@ -164,7 +178,7 @@ class _StatementViewState extends State<_StatementView> {
                               );
                             },
                           ),
-                          SizedBox(height: 120.h),
+                          SizedBox(height: 80.h),
                         ],
                       ),
                     );

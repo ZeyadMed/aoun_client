@@ -78,3 +78,17 @@ class NotFoundFailure extends Failure {
 class GoogleMapsFailure extends Failure {
   GoogleMapsFailure({required String message}) : super(message);
 }
+
+/// Returned when the backend rejects a login because the client account
+/// has not been activated (or was deactivated) by the admin.
+class AccountInactiveFailure extends Failure {
+  AccountInactiveFailure({required String message}) : super(message);
+
+  /// The backend signals an inactive account with a plain 400 + Arabic message,
+  /// so we recognise it by its text ("غير مفعّل"), ignoring the shadda.
+  static bool matches(String? message) {
+    if (message == null) return false;
+    final normalized = message.replaceAll('ّ', '');
+    return normalized.contains('غير مفعل');
+  }
+}

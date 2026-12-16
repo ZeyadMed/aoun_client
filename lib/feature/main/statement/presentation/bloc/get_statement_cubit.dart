@@ -8,8 +8,9 @@ class GetStatementCubit extends Cubit<BaseState<StatementsModel>> {
   final StatementDataSource _dataSource;
   GetStatementCubit(this._dataSource) : super(const BaseState());
 
-  Future<void> getStatement(int productId) async {
-    emit(state.copyWith(status: Status.loading));
+  /// [refresh] بيسيب الداتا الحالية ظاهرة لحد ما الرد يرجع (pull-to-refresh).
+  Future<void> getStatement(int productId, {bool refresh = false}) async {
+    if (!refresh) emit(state.copyWith(status: Status.loading));
     final result = await _dataSource.getStatementByProduct(productId);
     result.fold(
       (failure) => emit(
